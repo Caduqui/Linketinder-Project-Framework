@@ -23,6 +23,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 - Sincronização da documentação do microsserviço com o estado atual do código e do repositório, incluindo `AGENTS.md`, `docs/specs/microservico/spec.md` e `docs/specs/microservico/plano.md` (revisão de 2026-10-13).
 
 ### Adicionado
+- Projeto Angular 21 em `frontend-angular/`, na porta 5173, com as configurações
+  Micronaut (padrão) e `spring` (spec `frontend-angular`, tarefa 1).
 - `Dockerfile` e `.dockerignore` em cada um dos cinco MS Micronaut: build com
   JDK 25 e imagem final só com o JRE 25, rodando sem privilégio (desafio Docker).
 - O `microsservicos/docker-compose.yml` sobe também o PostgreSQL (criado pelo
