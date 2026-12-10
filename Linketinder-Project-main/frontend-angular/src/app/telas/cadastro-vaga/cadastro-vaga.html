@@ -1,0 +1,63 @@
+<section class="container">
+  <div class="cadastro_container">
+    <h3>Cadastrar nova vaga</h3>
+    <p class="aviso-empresa">
+      A vaga será publicada em nome de <strong>{{ empresa()?.nome }}</strong>.
+    </p>
+
+    <form [formGroup]="form" (ngSubmit)="cadastrar()" novalidate>
+      <label for="vaga-nome">Nome</label>
+      <input id="vaga-nome" type="text" formControlName="nome" aria-describedby="erro-vaga-nome" />
+      <app-erro-de-campo [controle]="form.controls.nome" campo="Nome" id="erro-vaga-nome" />
+
+      <label for="vaga-descricao">Descrição</label>
+      <textarea
+        id="vaga-descricao"
+        formControlName="descricao"
+        rows="3"
+        aria-describedby="erro-vaga-descricao"
+      ></textarea>
+      <app-erro-de-campo
+        [controle]="form.controls.descricao"
+        campo="Descrição"
+        id="erro-vaga-descricao"
+      />
+
+      <label for="vaga-estado">Estado (UF)</label>
+      <input
+        id="vaga-estado"
+        type="text"
+        formControlName="estado"
+        placeholder="SP"
+        maxlength="2"
+        aria-describedby="erro-vaga-estado"
+      />
+      <app-erro-de-campo [controle]="form.controls.estado" campo="Estado" id="erro-vaga-estado" />
+
+      <label for="vaga-cidade">Cidade</label>
+      <input
+        id="vaga-cidade"
+        type="text"
+        formControlName="cidade"
+        aria-describedby="erro-vaga-cidade"
+      />
+      <app-erro-de-campo [controle]="form.controls.cidade" campo="Cidade" id="erro-vaga-cidade" />
+
+      <label for="vaga-competencias">Competências (separadas por vírgula)</label>
+      <input
+        id="vaga-competencias"
+        type="text"
+        formControlName="competencias"
+        placeholder="Ex.: Java, Angular"
+        aria-describedby="erro-vaga-competencias"
+      />
+      <app-erro-de-campo
+        [controle]="form.controls.competencias"
+        campo="Competências"
+        id="erro-vaga-competencias"
+      />
+
+      <button type="submit" [disabled]="enviando()">Cadastrar vaga</button>
+    </form>
+  </div>
+</section>

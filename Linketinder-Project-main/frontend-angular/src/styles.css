@@ -166,3 +166,8 @@ form select {
   width: 100%;
   font-family: inherit;
 }
+
+.aviso-empresa {
+  margin: 0 0 1rem 0;
+  font-family: 'Inter', sans-serif;
+}

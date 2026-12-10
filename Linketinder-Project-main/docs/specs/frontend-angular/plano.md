@@ -338,7 +338,7 @@ Os testes cobrem `ClienteApi` e os services de API (URL, método, corpo e tradu�
   - a vaga aparece no Mailpit (`http://localhost:8025`) se o compose estiver no ar. É efeito do backend, só para conferir que nada mudou.
 - **Anonimato:** a tela mostra só o nome da própria empresa (sessão).
 - **CHANGELOG:** Adicionado — Tela de cadastro de vaga no Angular (spec `frontend-angular`, tarefa 12).
-- **Situação:** pendente.
+- **Situação:** implementada, aguardando conferência do autor. `ng build` sem erro. Conferido no navegador com os MS Usuários, Vagas e E-mails, o Kafka e o Mailpit no ar (empresa fictícia `@example.com`; a empresa, a vaga e os e-mails do Mailpit, que estava vazio antes, foram apagados ao final): a tela mostra `A vaga será publicada em nome de Empresa Teste Angular.`; nome vazio, descrição só com espaços, estado `S1` e competências só com vírgulas mostram o erro de cada campo, e uma competência de 51 caracteres mostra o limite, sem requisição; com ` Vaga Teste Angular `, `sp` e ` Java, Angular ,, java `, o corpo do `POST` sai com `"estado":"SP"` e `"competencias":["Java","Angular"]`, a resposta é `201`, aparece `Vaga cadastrada` e a tela vai para `/empresa/perfil`; os e-mails `Nova vaga no Linketinder: Vaga Teste Angular` chegaram ao Mailpit (backend sem mudança). Decisões além do plano: as competências passam por `juntarCompetenciasEscolhidas` sem catálogo, que também tira as repetidas ignorando a caixa, como o `ValidadorDeVaga` faz; a descrição é um `textarea`; o campo de estado tem `maxlength="2"`.
 
 ### 13. Perfil da empresa: vagas, lista anônima de candidatos e gráfico
 
