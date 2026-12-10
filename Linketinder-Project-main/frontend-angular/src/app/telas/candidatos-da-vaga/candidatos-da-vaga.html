@@ -1,0 +1,34 @@
+<div class="painel-fila">
+  @let atual = estado();
+  @if (atual.tipo === 'pronta') {
+    <h2>{{ atual.vaga.nome }}</h2>
+    <p class="aviso">
+      {{ atual.vaga.cidade }} - {{ atual.vaga.estado }} · Competências:
+      {{ atual.vaga.competencias.join(', ') }}
+    </p>
+    <app-fila-de-cards
+      [itens]="atual.candidatos"
+      [montarCard]="montarCard"
+      [curtir]="curtir"
+      [mensagemDeMatch]="mensagemDeMatch"
+      mensagemFinal="Não há mais candidatos com afinidade para esta vaga."
+    />
+  } @else if (atual.tipo === 'carregando') {
+    <p class="aviso">Carregando vaga…</p>
+  } @else {
+    <p class="aviso">
+      @switch (atual.tipo) {
+        @case ('invalida') {
+          Vaga inválida.
+        }
+        @case ('negada') {
+          {{ atual.texto }}
+        }
+        @default {
+          Não foi possível carregar a vaga e os candidatos.
+        }
+      }
+    </p>
+    <a class="botao-link" [routerLink]="paginaInicial()">Voltar para a página inicial</a>
+  }
+</div>

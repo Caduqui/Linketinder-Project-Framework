@@ -1,0 +1,19 @@
+<section class="coluna" aria-labelledby="titulo-vagas-recrutador">
+  <h2 id="titulo-vagas-recrutador">Minhas vagas</h2>
+
+  @if (vagas(); as vagas) {
+    <ul>
+      @for (vaga of vagas; track vaga.id) {
+        <li app-card [titulo]="vaga.nome" [linhas]="linhasDaVaga(vaga)">
+          <a class="botao-link" [routerLink]="['/vagas', vaga.id, 'candidatos']">Ver candidatos</a>
+        </li>
+      } @empty {
+        <li class="card aviso-vazio">Você ainda não tem vagas atribuídas pela empresa.</li>
+      }
+    </ul>
+  } @else if (indisponivel()) {
+    <p class="aviso">Não foi possível carregar as suas vagas.</p>
+  } @else {
+    <p class="aviso">Carregando vagas…</p>
+  }
+</section>

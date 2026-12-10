@@ -8,6 +8,8 @@ import { CadastroVaga } from './telas/cadastro-vaga/cadastro-vaga';
 import { EmConstrucao } from './telas/em-construcao/em-construcao';
 import { PerfilCandidato } from './telas/perfil-candidato/perfil-candidato';
 import { FilaDeVagas } from './telas/fila-de-vagas/fila-de-vagas';
+import { CandidatosDaVaga } from './telas/candidatos-da-vaga/candidatos-da-vaga';
+import { VagasRecrutador } from './telas/vagas-recrutador/vagas-recrutador';
 import { Home } from './telas/home/home';
 import { Login } from './telas/login/login';
 
@@ -48,12 +50,12 @@ export const routes: Routes = [
   },
   {
     path: 'recrutador/vagas',
-    component: EmConstrucao,
+    component: VagasRecrutador,
     canActivate: [perfilExigido('recrutador')],
   },
   {
     path: 'vagas/:id/candidatos',
-    component: EmConstrucao,
+    component: CandidatosDaVaga,
     canActivate: [perfilExigido('empresa', 'recrutador')],
   },
   { path: '**', redirectTo: '' },

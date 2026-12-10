@@ -1,0 +1,28 @@
+.coluna {
+  display: flex;
+  flex-direction: column;
+  width: 26rem;
+  max-width: calc(100% - 2rem);
+  margin: 0 auto;
+}
+
+.coluna h2 {
+  width: auto;
+  margin: 1rem 0;
+  padding: 0.3rem;
+  color: #ffffff;
+}
+
+.coluna ul {
+  width: auto;
+  margin: 0;
+}
+
+.aviso,
+.aviso-vazio {
+  font-family: 'Inter', sans-serif;
+}
+
+.aviso-vazio {
+  padding: 0.8rem;
+}
