@@ -35,6 +35,7 @@ frontend-angular/
   tsconfig.json, tsconfig.app.json, tsconfig.spec.json
   .gitignore              o do CLI + .env
   public/favicon.ico
+  public/icones/          curtir.png e passar.png (Flaticon), copiados do frontend/assets
   src/
     testes/dados-ficticios.ts   dados fictícios dos testes (fora do build da aplicação)
     index.html, main.ts, styles.css
@@ -320,7 +321,7 @@ Os testes cobrem `ClienteApi` e os services de API (URL, método, corpo e tradu�
   - o CA-09 é concluído na tarefa 14, que tem a curtida da empresa.
 - **Anonimato:** o card e a mensagem de match não têm a empresa.
 - **CHANGELOG:** Adicionado — Fila de vagas do candidato no Angular, com curtir, passar e aviso de match (spec `frontend-angular`, tarefa 11).
-- **Situação:** pendente.
+- **Situação:** implementada, aguardando conferência do autor. `ng build` sem erro. Conferido no navegador com os MS Usuários, Competências, Vagas e Curtidas no ar (candidato fictício `@example.com` com Java e SQL, e uma curtida de empresa na vaga 1 feita pela API; o candidato, as competências, as curtidas e o match foram apagados ao final): a fila mostra as vagas de 67% primeiro (com o empate sorteado), depois 33% e 0%; Passar (clique real) e Curtir avançam; curtir a vaga já curtida pela empresa mostra `Deu match com a vaga "Desenvolvedor Full-Stack"! A empresa também se interessou por você.`, sem a empresa; curtir sem match não mostra mensagem; o fim mostra `Você já viu todas as vagas disponíveis. Volte mais tarde!`; com o MS Curtidas parado, o card fica, aparece a mensagem de conexão e os botões ficam desabilitados durante a requisição e voltam depois; nada no console. Decisões além do plano: a curtida entra na fila como `input` (função que devolve `Observable<boolean>` do match), e não como `output`, para a fila saber quando a curtida terminou e se deu certo; não há saída de fim de fila, porque nenhuma tela precisa dela; a posição é um `linkedSignal` que volta ao início quando a lista muda; os ícones de curtir e passar foram copiados do `frontend/assets` para `public/icones/`, com a atribuição do Flaticon no template; a tela mostra as competências do candidato acima da fila e avisa quando as vagas não puderam ser carregadas.
 
 ### 12. Cadastro de vaga
 
