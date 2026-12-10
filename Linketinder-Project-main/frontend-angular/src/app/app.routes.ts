@@ -33,7 +33,13 @@ export const routes: Routes = [
     canActivate: [perfilExigido('candidato')],
   },
   { path: 'candidato/vagas', component: FilaDeVagas, canActivate: [perfilExigido('candidato')] },
-  { path: 'empresa/perfil', component: EmConstrucao, canActivate: [perfilExigido('empresa')] },
+  {
+    path: 'empresa/perfil',
+    // Carregada sob demanda: leva o Chart.js num pedaço separado do bundle inicial.
+    loadComponent: () =>
+      import('./telas/perfil-empresa/perfil-empresa').then((modulo) => modulo.PerfilEmpresa),
+    canActivate: [perfilExigido('empresa')],
+  },
   { path: 'empresa/vagas/nova', component: CadastroVaga, canActivate: [perfilExigido('empresa')] },
   {
     path: 'empresa/recrutadores',

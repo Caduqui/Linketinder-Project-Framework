@@ -23,6 +23,9 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 - Sincronização da documentação do microsserviço com o estado atual do código e do repositório, incluindo `AGENTS.md`, `docs/specs/microservico/spec.md` e `docs/specs/microservico/plano.md` (revisão de 2026-10-13).
 
 ### Adicionado
+- Perfil da empresa no Angular, com as vagas, a lista anônima de todos os candidatos e
+  o gráfico de barras de candidatos por competência (Chart.js) (spec
+  `frontend-angular`, tarefa 13).
 - Tela de cadastro de vaga no Angular (spec `frontend-angular`, tarefa 12).
 - Fila de vagas do candidato no Angular, com curtir, passar e aviso de match (spec
   `frontend-angular`, tarefa 11).

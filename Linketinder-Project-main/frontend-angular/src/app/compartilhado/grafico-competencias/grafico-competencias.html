@@ -1,0 +1,4 @@
+@if (vazio()) {
+  <p class="aviso">Ainda não há competências cadastradas pelos candidatos.</p>
+}
+<canvas #canvas [hidden]="vazio()" role="img" [attr.aria-label]="descricao()"></canvas>

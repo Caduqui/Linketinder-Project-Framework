@@ -1,0 +1,60 @@
+<div class="perfil-empresa">
+  <section class="coluna" aria-labelledby="titulo-minhas-vagas">
+    <h2 id="titulo-minhas-vagas">Minhas vagas</h2>
+
+    @if (vagas(); as vagas) {
+      <ul>
+        @for (vaga of vagas; track vaga.id) {
+          <li app-card [titulo]="vaga.nome" [linhas]="linhasDaVaga(vaga)">
+            <a class="botao-link" [routerLink]="['/vagas', vaga.id, 'candidatos']"
+              >Ver candidatos</a
+            >
+          </li>
+        } @empty {
+          <li class="card aviso-vazio">
+            Você ainda não cadastrou nenhuma vaga.
+            <a routerLink="/empresa/vagas/nova">Cadastrar vaga</a>
+          </li>
+        }
+      </ul>
+    } @else if (vagasIndisponiveis()) {
+      <p class="aviso">Não foi possível carregar as suas vagas.</p>
+    } @else {
+      <p class="aviso">Carregando vagas…</p>
+    }
+  </section>
+
+  <section class="coluna" aria-labelledby="titulo-candidatos">
+    <h2 id="titulo-candidatos">Candidatos</h2>
+
+    @if (candidatos(); as candidatos) {
+      <ul>
+        @for (candidato of candidatos; track candidato.id) {
+          <li
+            app-card
+            [titulo]="'Candidato ' + candidato.id"
+            [linhas]="linhasDoCandidato(candidato)"
+          ></li>
+        } @empty {
+          <li class="card aviso-vazio">Nenhum candidato cadastrado no momento.</li>
+        }
+      </ul>
+    } @else if (candidatosIndisponiveis()) {
+      <p class="aviso">Não foi possível carregar os candidatos.</p>
+    } @else {
+      <p class="aviso">Carregando candidatos…</p>
+    }
+  </section>
+
+  <section class="coluna coluna-grafico" aria-labelledby="titulo-grafico">
+    <h2 id="titulo-grafico">Candidatos por competência</h2>
+
+    @if (contagem(); as contagem) {
+      <app-grafico-competencias [contagem]="contagem" />
+    } @else if (candidatosIndisponiveis()) {
+      <p class="aviso">Não foi possível montar o gráfico sem os candidatos.</p>
+    } @else {
+      <p class="aviso">Carregando gráfico…</p>
+    }
+  </section>
+</div>
