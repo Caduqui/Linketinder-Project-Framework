@@ -180,7 +180,7 @@ Os testes cobrem `ClienteApi` e os services de API (URL, método, corpo e tradu�
 - **Validação:** `npm test -- --watch=false` (CA-11).
 - **Anonimato:** prova por teste que a sessão nunca guarda a senha nem outro campo.
 - **CHANGELOG:** Adicionado — Sessão no `sessionStorage` e guards de rota por perfil no Angular, com os mesmos redirecionamentos do frontend atual (spec `frontend-angular`, tarefa 4).
-- **Situação:** pendente.
+- **Situação:** implementada, aguardando conferência do autor. `ng test`: 40 testes em 9 arquivos, 0 falhas; `ng build` sem erro. Decisão além do plano: uma sessão salva com JSON válido mas `tipo` desconhecido também é descartada, e a leitura do storage passa pelo mesmo filtro de campos da gravação.
 
 ### 5. Regras de apoio: afinidade, competências escolhidas e contagem do gráfico
 
