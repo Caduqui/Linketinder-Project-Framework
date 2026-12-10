@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 
-import { TipoUsuario } from '../modelos/sessao';
+import { TIPOS_DE_USUARIO, TipoUsuario } from '../modelos/sessao';
 import { PAGINA_INICIAL_POR_PERFIL } from './paginas-iniciais';
 import { SessaoService } from './sessao.service';
 
@@ -36,3 +36,9 @@ export function perfilExigido(...perfis: [TipoUsuario, ...TipoUsuario[]]): CanAc
     return true;
   };
 }
+
+/** Login: o `:tipo` da rota precisa ser candidato, empresa ou recrutador; senão, vai para a home. */
+export const tipoDeLoginValido: CanActivateFn = (rota) => {
+  const tipo = rota.paramMap.get('tipo');
+  return TIPOS_DE_USUARIO.some((valido) => valido === tipo) || inject(Router).parseUrl('/');
+};

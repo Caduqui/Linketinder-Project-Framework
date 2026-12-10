@@ -1,3 +1,44 @@
 import { Routes } from '@angular/router';
 
-export const routes: Routes = [];
+import { perfilExigido, somenteDeslogado, tipoDeLoginValido } from './sessao/guards';
+import { EmConstrucao } from './telas/em-construcao/em-construcao';
+import { Home } from './telas/home/home';
+import { Login } from './telas/login/login';
+
+/**
+ * Rotas da SPA, cada uma com o guard do perfil que pode abri-la (RN-07). As telas ainda não
+ * feitas usam o EmConstrucao até a tarefa delas.
+ *
+ * @author Guilherme Lima Conte
+ */
+export const routes: Routes = [
+  { path: '', component: Home, canActivate: [somenteDeslogado] },
+  { path: 'login/:tipo', component: Login, canActivate: [tipoDeLoginValido, somenteDeslogado] },
+  { path: 'cadastro/candidato', component: EmConstrucao, canActivate: [somenteDeslogado] },
+  { path: 'cadastro/empresa', component: EmConstrucao, canActivate: [somenteDeslogado] },
+  {
+    path: 'candidato/competencias',
+    component: EmConstrucao,
+    canActivate: [perfilExigido('candidato')],
+  },
+  { path: 'candidato/perfil', component: EmConstrucao, canActivate: [perfilExigido('candidato')] },
+  { path: 'candidato/vagas', component: EmConstrucao, canActivate: [perfilExigido('candidato')] },
+  { path: 'empresa/perfil', component: EmConstrucao, canActivate: [perfilExigido('empresa')] },
+  { path: 'empresa/vagas/nova', component: EmConstrucao, canActivate: [perfilExigido('empresa')] },
+  {
+    path: 'empresa/recrutadores',
+    component: EmConstrucao,
+    canActivate: [perfilExigido('empresa')],
+  },
+  {
+    path: 'recrutador/vagas',
+    component: EmConstrucao,
+    canActivate: [perfilExigido('recrutador')],
+  },
+  {
+    path: 'vagas/:id/candidatos',
+    component: EmConstrucao,
+    canActivate: [perfilExigido('empresa', 'recrutador')],
+  },
+  { path: '**', redirectTo: '' },
+];

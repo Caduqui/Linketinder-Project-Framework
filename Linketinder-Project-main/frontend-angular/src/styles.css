@@ -1,1 +1,160 @@
-/* You can add global styles to this file, and also import other style files */
+/*
+ * Estilo global, portado do frontend/style.css. As regras de uma tela só ficam no CSS do
+ * componente dela.
+ */
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap');
+
+body {
+  padding: 0;
+  margin: 0;
+}
+
+h1 {
+  margin: 0;
+  padding: 0.4rem 0 1rem 0;
+}
+
+h1,
+h2 {
+  text-align: center;
+  font-family: 'Inter', sans-serif;
+}
+
+h2 {
+  width: 25rem;
+  margin: 1rem 3rem;
+  background-color: #0d9488;
+  border-radius: 8px;
+}
+
+h3 {
+  margin: 1rem;
+  font-family: 'Inter', sans-serif;
+}
+
+button {
+  width: 10rem;
+  align-self: center;
+  cursor: pointer;
+  border-radius: 8px;
+  background-color: #0f766e;
+  color: #ffffff;
+  border: none;
+  height: 1.4rem;
+}
+
+button:hover {
+  background-color: #115e59;
+}
+
+button:disabled {
+  background-color: #94a3b8;
+  cursor: wait;
+}
+
+select {
+  margin: 0 1rem;
+}
+
+.container {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+}
+
+.painel {
+  width: 35rem;
+  margin: 0 2rem;
+}
+
+ul {
+  width: 30rem;
+  list-style-type: none;
+  margin: 1rem;
+  padding: 0;
+}
+
+.card {
+  background-color: #f0fdfa;
+  border-radius: 10px;
+}
+
+/* Formulários */
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+form label {
+  margin-bottom: -6px;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.9rem;
+}
+
+.cadastro_container {
+  margin: 2rem;
+}
+
+.erro-de-campo {
+  color: #991b1b;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.85rem;
+}
+
+input.ng-touched.ng-invalid,
+textarea.ng-touched.ng-invalid,
+select.ng-touched.ng-invalid {
+  border-color: #991b1b;
+}
+
+/* Mensagens */
+
+.mensagem {
+  margin: 1rem 3rem 0 3rem;
+  font-family: 'Inter', sans-serif;
+}
+
+.mensagem-erro {
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
+.mensagem-sucesso {
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.alternar-acesso {
+  text-align: center;
+  font-family: 'Inter', sans-serif;
+}
+
+.alternar-acesso a {
+  color: #0f766e;
+  font-weight: 600;
+}
+
+.botao-link {
+  display: inline-block;
+  margin-top: 0.4rem;
+  padding: 0.3rem 1rem;
+  border-radius: 8px;
+  background-color: #0f766e;
+  color: #ffffff;
+  text-decoration: none;
+  font-family: 'Inter', sans-serif;
+}
+
+.botao-link:hover {
+  background-color: #115e59;
+}

@@ -68,6 +68,7 @@ frontend-angular/
         card/             título + linhas rótulo/valor ("Não informado" quando vazio)
         fila-de-cards/    um card por vez, afinidade, Curtir e Passar
         grafico-competencias/  canvas com Chart.js
+      telas/em-construcao/  provisória, sai na tarefa 15
       telas/
         home/, login/, cadastro-candidato/, cadastro-empresa/, competencias/,
         perfil-candidato/, fila-de-vagas/, cadastro-vaga/, perfil-empresa/,
@@ -247,7 +248,7 @@ Os testes cobrem `ClienteApi` e os services de API (URL, método, corpo e tradu�
   - logado, abrir `/login/candidato` leva à página inicial.
 - **Anonimato:** o cabeçalho mostra só nome e tipo do próprio usuário. Conferir no DevTools que o `sessionStorage` não tem senha depois do login.
 - **CHANGELOG:** Adicionado — Estrutura da SPA Angular, com o visual do frontend atual, o cabeçalho por perfil, as mensagens, a home e o login dos três perfis (spec `frontend-angular`, tarefa 7).
-- **Situação:** pendente.
+- **Situação:** implementada, aguardando conferência do autor. `ng test`: 102 testes em 16 arquivos, 0 falhas; `ng build` sem erro. Conferido no navegador com o MS Usuários no ar (empresa fictícia `@example.com`, apagada ao final): `/login/xyz` → `/`; envio vazio mostra o erro de cada campo; senha errada mostra `E-mail ou senha inválidos`; login certo leva a `/empresa/perfil` com o menu da empresa e "Logado como", e o `sessionStorage` guarda só `tipo`, `id` e `nome`; logado, `/login/candidato`, `/candidato/perfil` e uma rota inexistente levam a `/empresa/perfil`; Sair volta para a home e limpa a sessão; deslogado, `/empresa/perfil` leva a `/login/empresa`; o login de recrutador não tem link de cadastro. Decisões além do plano: (1) todas as rotas da spec já estão em `app.routes.ts` com os guards, apontando para o componente provisório `telas/em-construcao/` até a tarefa de cada tela; sem isso, a página inicial inexistente caía no curinga, a home redirecionava de volta para ela e a navegação entrava em laço. O `EmConstrucao` sai na tarefa 15; (2) guard `tipoDeLoginValido` (com teste) para `/login/:tipo` inválido; (3) `withComponentInputBinding()` no router, para o login receber o `tipo` como `input`; (4) os campos do login têm rótulo visível, além do placeholder do frontend atual; (5) o `style.css` foi portado em partes: as regras gerais estão em `src/styles.css`, as do cabeçalho e da home no CSS deles, e as das outras telas entram com a tarefa delas. O `@import` da fonte Inter do Google Fonts foi mantido, como no frontend atual.
 
 ### 8. Cadastro de candidato e de empresa
 

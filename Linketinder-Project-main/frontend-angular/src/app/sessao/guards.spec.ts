@@ -1,13 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import {
   ActivatedRouteSnapshot,
+  convertToParamMap,
   Router,
   RouterStateSnapshot,
   UrlTree,
   provideRouter,
 } from '@angular/router';
 
-import { perfilExigido, somenteDeslogado } from './guards';
+import { perfilExigido, somenteDeslogado, tipoDeLoginValido } from './guards';
 import { SessaoService } from './sessao.service';
 import { UsuarioLogado } from '../modelos/sessao';
 
@@ -33,8 +34,15 @@ describe('guards de rota', () => {
     return TestBed.inject(Router).serializeUrl(resultado as UrlTree);
   }
 
-  function rodar(guard: ReturnType<typeof perfilExigido>): string | true {
-    return destino(TestBed.runInInjectionContext(() => guard(rota, estado)));
+  function rodar(
+    guard: ReturnType<typeof perfilExigido>,
+    rotaAtivada: ActivatedRouteSnapshot = rota,
+  ): string | true {
+    return destino(TestBed.runInInjectionContext(() => guard(rotaAtivada, estado)));
+  }
+
+  function rotaComTipo(tipo: string): ActivatedRouteSnapshot {
+    return { paramMap: convertToParamMap({ tipo }) } as ActivatedRouteSnapshot;
   }
 
   describe('perfilExigido', () => {
@@ -77,6 +85,18 @@ describe('guards de rota', () => {
 
     it('deixa passar quem não está logado', () => {
       expect(rodar(somenteDeslogado)).toBe(true);
+    });
+  });
+
+  describe('tipoDeLoginValido', () => {
+    it('deixa passar candidato, empresa e recrutador', () => {
+      ['candidato', 'empresa', 'recrutador'].forEach((tipo) =>
+        expect(rodar(tipoDeLoginValido, rotaComTipo(tipo))).toBe(true),
+      );
+    });
+
+    it('leva tipo desconhecido para a home', () => {
+      expect(rodar(tipoDeLoginValido, rotaComTipo('xyz'))).toBe('/');
     });
   });
 });
