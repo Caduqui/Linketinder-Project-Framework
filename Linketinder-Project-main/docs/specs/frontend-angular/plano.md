@@ -70,7 +70,6 @@ frontend-angular/
         card/             título + linhas rótulo/valor ("Não informado" quando vazio)
         fila-de-cards/    um card por vez, afinidade, Curtir e Passar
         grafico-competencias/  canvas com Chart.js
-      telas/em-construcao/  provisória, sai na tarefa 15
       telas/
         home/, login/, cadastro-candidato/, cadastro-empresa/, competencias/,
         perfil-candidato/, fila-de-vagas/, cadastro-vaga/, perfil-empresa/,
@@ -397,7 +396,7 @@ Os testes cobrem `ClienteApi` e os services de API (URL, método, corpo e tradu�
   - apagar o recrutador de teste ao final.
 - **Anonimato:** os cartões mostram só nome, área, descrição, e-mail e vagas, nunca CPF, data de nascimento ou senha (o `Recrutador` da API nem tem esses campos).
 - **CHANGELOG:** Adicionado — Tela de recrutadores da empresa no Angular, com cadastro, contagem por área, atribuição e remoção de vagas e exclusão (spec `frontend-angular`, tarefa 15).
-- **Situação:** pendente.
+- **Situação:** implementada, aguardando conferência do autor. `ng test`: 102 testes, 0 falhas; `ng build` sem erro. Conferido no navegador com os MS Usuários, Competências, Vagas e Curtidas no ar (empresa e duas vagas fictícias criadas pela API; o recrutador foi cadastrado e excluído pela tela; tudo apagado ao final): enviar vazio mostra o erro de cada campo obrigatório, CPF `123` mostra o formato e senha só com espaços é recusada, sem requisição; o cadastro de ` Recrutador Teste ` em `Segurança da Informação` envia o nome aparado e a senha como digitada, mostra `Recrutador cadastrado.`, limpa o formulário e atualiza a contagem (`Segurança da Informação: 1`, as outras áreas em 0); o cartão mostra só nome, área, descrição (`Não informado`), e-mail e vagas; atribuir a vaga 1 envia `{"idVaga":13}`, mostra `Vaga atribuída ao recrutador.` e tira a vaga do `select`; CA-10 (login real do recrutador → `/recrutador/vagas` só com a vaga atribuída, menu `Minhas vagas` e `Sair`, fila da vaga e curtida com `tipo: recrutador`); Remover mostra `Vaga removida do recrutador.` e devolve a vaga ao `select`; Excluir pede `Deseja excluir o recrutador Recrutador Teste?` e, confirmado, mostra `Recrutador excluído.` e zera a contagem; nada no console. Na conferência, o `window.confirm` da aba foi trocado por uma função que responde sim, para a automação não abrir o diálogo do navegador. Decisões além do plano: a senha do recrutador usa `obrigatorioAparado` (o `ValidadorDeRecrutador` recusa senha só com espaços) e é enviada sem aparar; o `select` de vaga de cada recrutador é um `FormRecord<FormControl<number | null>>` pelo id do recrutador, refeito a cada recarga; um sinal `ocupado` desabilita todos os botões da tela enquanto uma alteração e a recarga estão em andamento, no lugar do botão por botão do frontend atual. O componente provisório `telas/em-construcao/` foi apagado: todas as rotas têm a tela de verdade.
 
 ### 16. Regressão e documentação
 

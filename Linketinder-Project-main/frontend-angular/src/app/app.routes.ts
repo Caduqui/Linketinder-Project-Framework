@@ -5,17 +5,16 @@ import { CadastroCandidato } from './telas/cadastro-candidato/cadastro-candidato
 import { CadastroEmpresa } from './telas/cadastro-empresa/cadastro-empresa';
 import { Competencias } from './telas/competencias/competencias';
 import { CadastroVaga } from './telas/cadastro-vaga/cadastro-vaga';
-import { EmConstrucao } from './telas/em-construcao/em-construcao';
 import { PerfilCandidato } from './telas/perfil-candidato/perfil-candidato';
 import { FilaDeVagas } from './telas/fila-de-vagas/fila-de-vagas';
 import { CandidatosDaVaga } from './telas/candidatos-da-vaga/candidatos-da-vaga';
 import { VagasRecrutador } from './telas/vagas-recrutador/vagas-recrutador';
+import { Recrutadores } from './telas/recrutadores/recrutadores';
 import { Home } from './telas/home/home';
 import { Login } from './telas/login/login';
 
 /**
- * Rotas da SPA, cada uma com o guard do perfil que pode abri-la (RN-07). As telas ainda não
- * feitas usam o EmConstrucao até a tarefa delas.
+ * Rotas da SPA, cada uma com o guard do perfil que pode abri-la (RN-07).
  *
  * @author Guilherme Lima Conte
  */
@@ -45,7 +44,7 @@ export const routes: Routes = [
   { path: 'empresa/vagas/nova', component: CadastroVaga, canActivate: [perfilExigido('empresa')] },
   {
     path: 'empresa/recrutadores',
-    component: EmConstrucao,
+    component: Recrutadores,
     canActivate: [perfilExigido('empresa')],
   },
   {
