@@ -23,6 +23,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 - Sincronização da documentação do microsserviço com o estado atual do código e do repositório, incluindo `AGENTS.md`, `docs/specs/microservico/spec.md` e `docs/specs/microservico/plano.md` (revisão de 2026-10-13).
 
 ### Adicionado
+- Validadores dos formulários do Angular, que espelham as regras de cadastro dos MS
+  e nunca repetem o valor digitado (spec `frontend-angular`, tarefa 6).
 - Regras do frontend Angular para o índice de afinidade, a junção das competências
   escolhidas e a contagem de candidatos por competência (spec `frontend-angular`,
   tarefa 5).

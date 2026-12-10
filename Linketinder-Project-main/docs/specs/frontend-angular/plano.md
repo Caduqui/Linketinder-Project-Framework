@@ -221,7 +221,7 @@ Os testes cobrem `ClienteApi` e os services de API (URL, método, corpo e tradu�
 - **Validação:** `npm test -- --watch=false` (CA-03).
 - **Anonimato:** prova por teste que nenhuma mensagem repete o valor.
 - **CHANGELOG:** Adicionado — Validadores dos formulários do Angular, que espelham as regras de cadastro dos MS e nunca repetem o valor digitado (spec `frontend-angular`, tarefa 6).
-- **Situação:** pendente.
+- **Situação:** implementada, aguardando conferência do autor. `ng test`: 95 testes em 15 arquivos, 0 falhas; `ng build` sem erro. Decisões além do plano: os validadores de formato e de tamanho deixam o campo vazio para o obrigatório (um erro por vez); a obrigatoriedade da senha fica com o `Validators.required` do Angular, sem aparar, e a mensagem trata `required` como obrigatório; `competenciasAte50` também recusa texto só com vírgulas (`semCompetencia`); `dataExistenteNaoFutura` recebe o "hoje" como parâmetro opcional para o teste e compara no fuso do navegador; `lerValoresAparados` tem a senha como campo sem aparar por padrão e lê também os campos desabilitados. A senha só com espaços passa no `ValidadorDeCadastro` e é recusada pelo `ValidadorDeRecrutador`: o formulário de recrutadores (tarefa 15) usa `obrigatorioAparado` na senha para seguir o MS.
 
 ### 7. Estrutura da SPA: estilo, cabeçalho, mensagens, rotas, home e login
 
