@@ -1,0 +1,127 @@
+<section class="container">
+  <div class="cadastro_container">
+    <h3>Cadastrar novo candidato</h3>
+
+    <form [formGroup]="form" (ngSubmit)="cadastrar()" novalidate>
+      <label for="candidato-nome">Nome</label>
+      <input
+        type="text"
+        id="candidato-nome"
+        formControlName="nome"
+        aria-describedby="erro-candidato-nome"
+      />
+      <app-erro-de-campo [controle]="form.controls.nome" campo="Nome" id="erro-candidato-nome" />
+
+      <label for="candidato-sobrenome">Sobrenome</label>
+      <input
+        type="text"
+        id="candidato-sobrenome"
+        formControlName="sobrenome"
+        aria-describedby="erro-candidato-sobrenome"
+      />
+      <app-erro-de-campo
+        [controle]="form.controls.sobrenome"
+        campo="Sobrenome"
+        id="erro-candidato-sobrenome"
+      />
+
+      <label for="candidato-dataNascimento">Data de nascimento</label>
+      <input
+        type="date"
+        id="candidato-dataNascimento"
+        formControlName="dataNascimento"
+        aria-describedby="erro-candidato-dataNascimento"
+      />
+      <app-erro-de-campo
+        [controle]="form.controls.dataNascimento"
+        campo="Data de nascimento"
+        id="erro-candidato-dataNascimento"
+      />
+
+      <label for="candidato-email">E-mail</label>
+      <input
+        type="email"
+        id="candidato-email"
+        formControlName="email"
+        aria-describedby="erro-candidato-email"
+        autocomplete="email"
+      />
+      <app-erro-de-campo
+        [controle]="form.controls.email"
+        campo="E-mail"
+        id="erro-candidato-email"
+      />
+
+      <label for="candidato-cpf">CPF</label>
+      <input
+        type="text"
+        id="candidato-cpf"
+        formControlName="cpf"
+        aria-describedby="erro-candidato-cpf"
+        placeholder="000.000.000-00"
+      />
+      <app-erro-de-campo [controle]="form.controls.cpf" campo="CPF" id="erro-candidato-cpf" />
+
+      <label for="candidato-pais">País</label>
+      <input
+        type="text"
+        id="candidato-pais"
+        formControlName="pais"
+        aria-describedby="erro-candidato-pais"
+        autocomplete="country-name"
+      />
+      <app-erro-de-campo [controle]="form.controls.pais" campo="País" id="erro-candidato-pais" />
+
+      <label for="candidato-cep">CEP</label>
+      <input
+        type="text"
+        id="candidato-cep"
+        formControlName="cep"
+        aria-describedby="erro-candidato-cep"
+        autocomplete="postal-code"
+        placeholder="00000-000"
+      />
+      <app-erro-de-campo [controle]="form.controls.cep" campo="CEP" id="erro-candidato-cep" />
+
+      <label for="candidato-descricao">Descrição</label>
+      <textarea
+        id="candidato-descricao"
+        formControlName="descricao"
+        aria-describedby="erro-candidato-descricao"
+        rows="3"
+      ></textarea>
+      <app-erro-de-campo
+        [controle]="form.controls.descricao"
+        campo="Descrição"
+        id="erro-candidato-descricao"
+      />
+
+      <label for="candidato-formacao">Formação</label>
+      <input
+        type="text"
+        id="candidato-formacao"
+        formControlName="formacao"
+        aria-describedby="erro-candidato-formacao"
+      />
+      <app-erro-de-campo
+        [controle]="form.controls.formacao"
+        campo="Formação"
+        id="erro-candidato-formacao"
+      />
+
+      <label for="candidato-senha">Senha</label>
+      <input
+        type="password"
+        id="candidato-senha"
+        formControlName="senha"
+        aria-describedby="erro-candidato-senha"
+        autocomplete="new-password"
+      />
+      <app-erro-de-campo [controle]="form.controls.senha" campo="Senha" id="erro-candidato-senha" />
+
+      <button type="submit" [disabled]="enviando()">Cadastrar candidato</button>
+    </form>
+
+    <p class="alternar-acesso">Já tem uma conta? <a routerLink="/login/candidato">Entrar</a></p>
+  </div>
+</section>

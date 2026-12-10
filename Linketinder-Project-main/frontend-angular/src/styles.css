@@ -158,3 +158,11 @@ select.ng-touched.ng-invalid {
 .botao-link:hover {
   background-color: #115e59;
 }
+
+form input,
+form textarea,
+form select {
+  box-sizing: border-box;
+  width: 100%;
+  font-family: inherit;
+}

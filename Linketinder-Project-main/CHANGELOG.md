@@ -23,6 +23,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 - Sincronização da documentação do microsserviço com o estado atual do código e do repositório, incluindo `AGENTS.md`, `docs/specs/microservico/spec.md` e `docs/specs/microservico/plano.md` (revisão de 2026-10-13).
 
 ### Adicionado
+- Telas de cadastro de candidato e de empresa no Angular, com validação por
+  `FormControl` e envio aos MS (spec `frontend-angular`, tarefa 8).
 - Estrutura da SPA Angular, com o visual do frontend atual, o cabeçalho por perfil,
   as mensagens, a home e o login dos três perfis (spec `frontend-angular`, tarefa 7).
 - Validadores dos formulários do Angular, que espelham as regras de cadastro dos MS

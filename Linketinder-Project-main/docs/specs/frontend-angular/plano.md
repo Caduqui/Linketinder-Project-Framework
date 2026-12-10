@@ -61,6 +61,7 @@ frontend-angular/
         validadores.ts (+ .spec.ts)
         mensagens-de-erro.ts (+ .spec.ts)
         valores-do-formulario.ts (+ .spec.ts)    apara campos, menos a senha
+        campos.ts                                campoDeTexto(...validadores)
       compartilhado/
         cabecalho/        menu por perfil, "Logado como", Sair
         mensagem/         mensagem.service.ts (+ .spec.ts) e o componente
@@ -265,7 +266,7 @@ Os testes cobrem `ClienteApi` e os services de API (URL, método, corpo e tradu�
   - com o MS Usuários parado, aparece a mensagem de conexão.
 - **Anonimato:** os erros não repetem o valor; a senha não aparece no `sessionStorage` nem no console. Apagar os cadastros de teste ao final.
 - **CHANGELOG:** Adicionado — Telas de cadastro de candidato e de empresa no Angular, com validação por `FormControl` e envio aos MS (spec `frontend-angular`, tarefa 8).
-- **Situação:** pendente.
+- **Situação:** implementada, aguardando conferência do autor. `ng test`: 102 testes, 0 falhas; `ng build` sem erro. Conferido no navegador com o MS Usuários no ar (cadastros fictícios `@example.com`, apagados ao final): CA-03 (CPF `123`, CEP `1234`, e-mail sem `@`, senha de 5 e data de amanhã mostram o erro de cada campo, os vazios mostram o obrigatório, e a aba Rede não registra requisição); cadastro de candidato dá `201`, mostra `Cadastro realizado` em `/candidato/competencias` e abre a sessão com o nome aparado; cadastro de empresa dá `201` e vai para `/empresa/vagas/nova`; CA-04 (repetir a empresa mostra `Já existe um cadastro com esses dados`, mantém os dados e reabilita o botão); com o MS Usuários parado, aparece a mensagem de conexão; nada no console. Decisões além do plano: `formularios/campos.ts` com `campoDeTexto(...)`, usado pelos dois cadastros; a descrição é um `textarea`; CPF, CNPJ e CEP mostram o formato como placeholder; os campos dos formulários ocupam a largura do container (regra em `src/styles.css`). As rotas das tarefas 9 e 12 ainda usam o `EmConstrucao`.
 
 ### 9. Inserção de competências
 

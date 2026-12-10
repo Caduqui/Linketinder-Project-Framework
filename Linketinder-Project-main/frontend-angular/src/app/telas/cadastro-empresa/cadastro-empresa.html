@@ -1,0 +1,89 @@
+<section class="container">
+  <div class="cadastro_container">
+    <h3>Cadastrar nova empresa</h3>
+
+    <form [formGroup]="form" (ngSubmit)="cadastrar()" novalidate>
+      <label for="empresa-nome">Nome da empresa</label>
+      <input
+        type="text"
+        id="empresa-nome"
+        formControlName="nome"
+        aria-describedby="erro-empresa-nome"
+        autocomplete="organization"
+      />
+      <app-erro-de-campo
+        [controle]="form.controls.nome"
+        campo="Nome da empresa"
+        id="erro-empresa-nome"
+      />
+
+      <label for="empresa-email">E-mail</label>
+      <input
+        type="email"
+        id="empresa-email"
+        formControlName="email"
+        aria-describedby="erro-empresa-email"
+        autocomplete="email"
+      />
+      <app-erro-de-campo [controle]="form.controls.email" campo="E-mail" id="erro-empresa-email" />
+
+      <label for="empresa-cnpj">CNPJ</label>
+      <input
+        type="text"
+        id="empresa-cnpj"
+        formControlName="cnpj"
+        aria-describedby="erro-empresa-cnpj"
+        placeholder="00.000.000/0000-00"
+      />
+      <app-erro-de-campo [controle]="form.controls.cnpj" campo="CNPJ" id="erro-empresa-cnpj" />
+
+      <label for="empresa-pais">País</label>
+      <input
+        type="text"
+        id="empresa-pais"
+        formControlName="pais"
+        aria-describedby="erro-empresa-pais"
+        autocomplete="country-name"
+      />
+      <app-erro-de-campo [controle]="form.controls.pais" campo="País" id="erro-empresa-pais" />
+
+      <label for="empresa-cep">CEP</label>
+      <input
+        type="text"
+        id="empresa-cep"
+        formControlName="cep"
+        aria-describedby="erro-empresa-cep"
+        autocomplete="postal-code"
+        placeholder="00000-000"
+      />
+      <app-erro-de-campo [controle]="form.controls.cep" campo="CEP" id="erro-empresa-cep" />
+
+      <label for="empresa-descricao">Descrição da empresa</label>
+      <textarea
+        id="empresa-descricao"
+        formControlName="descricao"
+        aria-describedby="erro-empresa-descricao"
+        rows="3"
+      ></textarea>
+      <app-erro-de-campo
+        [controle]="form.controls.descricao"
+        campo="Descrição da empresa"
+        id="erro-empresa-descricao"
+      />
+
+      <label for="empresa-senha">Senha</label>
+      <input
+        type="password"
+        id="empresa-senha"
+        formControlName="senha"
+        aria-describedby="erro-empresa-senha"
+        autocomplete="new-password"
+      />
+      <app-erro-de-campo [controle]="form.controls.senha" campo="Senha" id="erro-empresa-senha" />
+
+      <button type="submit" [disabled]="enviando()">Cadastrar empresa</button>
+    </form>
+
+    <p class="alternar-acesso">Já tem uma conta? <a routerLink="/login/empresa">Entrar</a></p>
+  </div>
+</section>
