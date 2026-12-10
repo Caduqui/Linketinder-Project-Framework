@@ -1,6 +1,6 @@
 # Spec: frontend-angular
 
-Branch: `feature/angular` · Escopo: frontend (projeto Angular novo em `frontend-angular/`) · Situação: aprovada pelo autor em 2026-12-09 (o plano de implementação está em `plano.md`)
+Branch: `feature/angular` · Escopo: frontend (projeto Angular novo em `frontend-angular/`) · Situação: implementada (aprovada pelo autor em 2026-12-09, implementada até 2026-12-10; o plano e a situação de cada tarefa estão em `plano.md`)
 
 ## 1. Contexto e objetivo
 

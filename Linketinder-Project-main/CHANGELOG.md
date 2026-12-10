@@ -220,6 +220,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
   com o frontend (spec `microservico`, tarefa 7).
 
 ### Modificado
+- `AGENTS.md`, `README.md` e a spec passam a descrever o frontend Angular em
+  `frontend-angular/` (spec `frontend-angular`, tarefa 16).
 - O Kafka do compose ganhou um segundo listener, `kafka:29092`, para os
   containers; do host ele continua em `localhost:9092` (desafio Docker).
 - O compose passou a exigir `LINKETINDER_BANCO_SENHA` (no `microsservicos/.env`)

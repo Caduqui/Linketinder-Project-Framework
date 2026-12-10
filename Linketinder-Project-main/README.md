@@ -2,7 +2,7 @@ autor: Guilherme Lima Conte
 
 **Como executar:**
 
-O backend são cinco microsserviços Micronaut, em `microsservicos/`, e o site fica em `frontend/`. O jeito mais simples de subir o backend é pelo Docker, na seção [Execução com Docker](#execução-com-docker), no fim deste arquivo; sem Docker, o passo a passo está em [Backend em microsserviços Micronaut](#backend-em-microsserviços-micronaut).
+O backend são cinco microsserviços Micronaut, em `microsservicos/`, e o site fica em `frontend/` (TypeScript + Vite) ou, na versão Angular, em `frontend-angular/` (seção [Frontend em Angular](#frontend-em-angular), no fim deste arquivo). O jeito mais simples de subir o backend é pelo Docker, na seção [Execução com Docker](#execução-com-docker), no fim deste arquivo; sem Docker, o passo a passo está em [Backend em microsserviços Micronaut](#backend-em-microsserviços-micronaut).
 
 As seções a seguir contam a evolução do projeto, mas o CLI e a API de servlets que várias delas descrevem foram substituídos pelos microsserviços.
 
@@ -542,3 +542,64 @@ O compose e o `iniciar.sh` usam as mesmas portas: rode um ou outro. O `psql` do 
 ## Testes
 
 Os testes de cada microsserviço continuam rodando pelo Gradle e pelo Jenkins, sem Docker e sem banco; a construção das imagens não roda os testes. A subida pelo compose é conferida à mão: cadastrar uma vaga pelo site e ver os e-mails chegarem ao Mailpit.
+
+# Frontend em Angular
+
+Desafio Angular: o site refeito em **Angular 21**, na pasta `frontend-angular/`, ao lado do `frontend/`, que continua funcionando como antes. Ele chama os mesmos microsserviços, com o mesmo contrato, e faz tudo o que o `frontend/` faz, mais dois perfis novos:
+
+- **Perfil do candidato:** os dados do candidato e a lista de todas as vagas, com o índice de afinidade e sem a empresa. A fila de curtir/passar continua numa tela própria.
+- **Perfil da empresa:** as vagas da empresa, a lista anônima de todos os candidatos (só `Candidato <id>`, formação, descrição e competências) e o gráfico de candidatos por competência. A fila de candidatos de cada vaga abre a partir da vaga.
+
+Até o match, cada lado continua vendo só o que o Princípio do Anonimato permite: o candidato não vê a empresa, e a empresa e o recrutador não veem nome, e-mail, CPF ou outros dados pessoais do candidato. A spec e o plano estão em `docs/specs/frontend-angular/`.
+
+| Rota | Quem acessa | Tela |
+| --- | --- | --- |
+| `/` | deslogado | Escolha entre candidato, empresa e recrutador |
+| `/login/:tipo` | deslogado | Login do perfil |
+| `/cadastro/candidato`, `/cadastro/empresa` | deslogado | Cadastros |
+| `/candidato/perfil` | candidato | Perfil do candidato com a lista de vagas |
+| `/candidato/competencias` | candidato | Inserção de competências |
+| `/candidato/vagas` | candidato | Fila de vagas (curtir/passar) |
+| `/empresa/perfil` | empresa | Perfil da empresa: vagas, candidatos e gráfico |
+| `/empresa/vagas/nova` | empresa | Cadastro de vaga |
+| `/empresa/recrutadores` | empresa | Recrutadores e atribuição de vagas |
+| `/recrutador/vagas` | recrutador | Vagas atribuídas ao recrutador |
+| `/vagas/:id/candidatos` | empresa, recrutador | Fila de candidatos da vaga (curtir/passar) |
+
+Quem abre uma rota de outro perfil volta para a própria página inicial, e quem não está logado vai para o login do perfil da rota.
+
+## Recursos utilizados
+
+- Angular 21 com componentes standalone, signals, formulários reativos, Router e `HttpClient`.
+- Chart.js, instalado pelo npm, para o gráfico do perfil da empresa.
+- Vitest, pelo `ng test`, para os testes unitários.
+- O estilo do `frontend/style.css`, portado como estilo global.
+
+## Como executar
+
+1. Suba os microsserviços Micronaut (pelo Docker, na seção [Execução com Docker](#execução-com-docker), ou pelo `iniciar.sh`).
+2. Instale as dependências uma vez. O projeto precisa do Node 22 e do npm 11; se o npm da máquina for mais antigo, use o npm 11 só para instalar:
+
+   ```bash
+   cd frontend-angular
+   npx -y npm@11 install      # ou npm install, com um npm 11 no sistema
+   ```
+
+3. Suba o site e abra `http://localhost:5173`:
+
+   ```bash
+   npm start                  # fala com os microsserviços Micronaut (8081 a 8084)
+   npm run start:spring       # fala com os microsserviços Spring (8086 e 8087)
+   ```
+
+O `frontend/` e o `frontend-angular/` usam a mesma porta 5173, a única liberada no CORS dos microsserviços: rode um de cada vez. As URLs dos microsserviços ficam em `src/environments/environment.ts` e `environment.spring.ts`. No modo Spring, as telas de competências ainda não funcionam, pela mesma pendência de rotas do `frontend/` (ver [Backend em microsserviços com Spring](#backend-em-microsserviços-com-spring)).
+
+## Testes
+
+```bash
+cd frontend-angular
+npm test -- --watch=false   # testes unitários, sem navegador e sem backend
+npm run build               # checagem de tipos e build de produção
+```
+
+Os testes cobrem a camada de API (endereço, método, corpo e mensagens de erro de cada chamada), as conversões que escondem os dados proibidos, a sessão, a proteção das rotas, o índice de afinidade, o gráfico e a validação dos formulários. As telas são conferidas à mão no navegador, com os microsserviços no ar.

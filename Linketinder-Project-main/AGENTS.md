@@ -6,7 +6,7 @@ Guia para agentes de IA que trabalham neste repositório. Leia inteiro antes de 
 
 Sempre que houver dúvida, ambiguidade ou uma decisão que não esteja escrita aqui (regra de negócio, mudança de schema, nova dependência, contrato da API, o que fazer com uma pendência listada abaixo), **pare e pergunte ao autor antes de decidir sozinho**. Explique o que encontrou e quais são as opções. Não "resolva" silenciosamente uma inconsistência entre este documento e o código.
 
-## Status atual do repositório (2026-11-21)
+## Status atual do repositório (2026-12-10)
 
 O backend foi reescrito com o **Micronaut Framework** na feature `backend-micronaut` (spec, plano e revisão em `docs/specs/backend-micronaut/`). Ele é formado por **quatro microsserviços** independentes em `microsservicos/`. O CLI, a API de servlets no Tomcat e o antigo `microservico-cadastro/` foram removidos, junto com o build Gradle da raiz e a pasta `lib/`.
 
@@ -20,13 +20,15 @@ Depois veio o **desafio Kafka**, **sem spec**, no branch `feature/kafka`: um **q
 
 Depois veio o **desafio Docker**, **sem spec**, no branch `feature/docker`: cada um dos cinco MS Micronaut ganhou um `Dockerfile` (imagem `linketinder/ms-<nome>:1.0`), e o `microsservicos/docker-compose.yml` passou a subir a aplicação inteira — PostgreSQL (criado por `database/Linketinder.sql` na primeira subida), Kafka, Mailpit e os cinco MS — com um `docker compose up -d --build`. Nenhuma regra de negócio mudou. O frontend continua no Vite, fora do Docker, e não mudou: os containers ficam nas mesmas portas do host (8081 a 8085). Os MS Spring ficaram fora do Docker (ver [Docker](#docker-desafio-docker)).
 
+Depois veio o **desafio Angular**, na feature `frontend-angular` (spec e plano em `docs/specs/frontend-angular/`), no branch `feature/angular`: um **segundo frontend**, em **Angular 21**, na pasta `frontend-angular/`, com paridade completa com o `frontend/` (home, login dos três perfis, cadastros, competências, fila de vagas, cadastro de vaga, fila de candidatos da vaga e recrutadores) e as telas do desafio: perfil do candidato com a lista de vagas e perfil da empresa com as vagas, a lista anônima de candidatos e o gráfico de competências. Ele chama os mesmos MS, com o mesmo contrato, e tem o modo `spring`. O `frontend/` continua como estava e os dois disputam a porta 5173: rode um de cada vez. Nenhum MS, schema ou script de banco mudou.
+
 Qualquer mudança nova deve ser refletida aqui, na spec da feature (quando houver) e no `CHANGELOG.md` antes de fechar a tarefa.
 
 ## Visão geral
 
 Linketinder é um projeto de LinkedIn com Tinder em que **candidatos curtem vagas**, **empresas curtem candidatos** e, quando a curtida é recíproca, acontece um **match**. Até o match, as partes não sabem quem está do outro lado (ver [Princípio do Anonimato](#princípio-do-anonimato-restrição-obrigatória)).
 
-O repositório tem três partes: o backend, em cinco microsserviços (MS) Micronaut (quatro com API REST e o MS E-mails, que só consome Kafka), o desafio Spring, em dois MS Spring Boot, e o frontend.
+O repositório tem três partes: o backend, em cinco microsserviços (MS) Micronaut (quatro com API REST e o MS E-mails, que só consome Kafka), o desafio Spring, em dois MS Spring Boot, e o frontend, em duas versões que fazem a mesma coisa: `frontend/` (TypeScript + Vite) e `frontend-angular/` (Angular).
 
 | Parte | O que é | Porta |
 |---|---|---|
@@ -39,12 +41,13 @@ O repositório tem três partes: o backend, em cinco microsserviços (MS) Micron
 | MS Núcleo Spring (`microsservicos-spring/nucleo`) | Desafio Spring: candidato, empresa, vaga, recrutador, login, curtidas e match, no banco `linketinder` | `8086` |
 | MS Competências Spring (`microsservicos-spring/competencias`) | Desafio Spring: competências do candidato e da vaga, no banco `linketinder_competencias` | `8087` |
 | Frontend (`frontend/`) | Páginas estáticas em TypeScript que chamam os MS Micronaut com `fetch` (ou os Spring, no modo `spring`) | `5173` (Vite) |
+| Frontend Angular (`frontend-angular/`) | SPA em Angular 21 com as mesmas telas e mais os perfis do candidato e da empresa; chama os MS Micronaut com `HttpClient` (ou os Spring, na configuração `spring`) | `5173` (`ng serve`) |
 
 - Cada MS é uma aplicação à parte: build Gradle, wrapper, `.gitignore` e código próprios (pacote `org.linketinder.<ms>`), aberta em uma janela própria do IntelliJ. **Nenhum MS importa código de outro**: o que é comum (formato de erro, CORS, log, conexão) é repetido em cada um.
 - Os cinco Micronaut usam o **mesmo PostgreSQL** e **nenhum chama outro por HTTP**. Quando um MS precisa de dado de outro agregado (o MS Curtidas saber de quem é a vaga, o MS Vagas saber se a empresa existe, o MS E-mails saber os e-mails dos candidatos), ele consulta direto no banco.
 - A única comunicação entre MS Micronaut é por **Kafka**, num sentido só: o MS Vagas publica no tópico `vagas-criadas` e o MS E-mails consome, no grupo `ms-emails`.
 - Os dois MS Spring são a exceção: o Competências tem banco próprio e os dois **conversam por HTTP** (pacotes `org.linketinder.spring.nucleo` e `org.linketinder.spring.competencias`, sem importar código de outro MS).
-- O frontend é o único cliente. Ele não guarda dados próprios: o `sessionStorage` guarda apenas quem está logado (`tipo`, `id`, `nome` e, para o recrutador, `idEmpresa`).
+- Os dois frontends são os únicos clientes. Eles não guardam dados próprios: o `sessionStorage` guarda apenas quem está logado (`tipo`, `id`, `nome` e, para o recrutador, `idEmpresa`), na mesma chave `usuariologado` nos dois.
 - Curtida e match existem só no MS Curtidas e no banco. Não há rota nem tela que liste matches.
 
 ## Stack
@@ -57,6 +60,7 @@ O repositório tem três partes: o backend, em cinco microsserviços (MS) Micron
 - **Microsserviços Spring:** Spring Boot 4.1.3 (plugin `org.springframework.boot` e o BOM do Boot), que fixa Groovy 5.0.8, Spring Framework 7, Hibernate 7.4, Jackson 3 e Tomcat 11 embutido (`jakarta.*`); `spring-boot-starter-webmvc`, `spring-boot-starter-data-jpa` (Spring Data JPA com Hibernate e o pool Hikari), o mesmo driver PostgreSQL 42.7.7; `RestClient` do Spring para um MS chamar o outro. Nos testes, `spring-test` (MockMvc e `MockRestServiceServer`) e `groovy-json`, sem `spock-spring`. O Groovy compila com `parameters = true`.
 - **Testes:** Spock 2.4 (`groovy-5.0`) com `@MicronautTest`, em JUnit Platform.
 - **Frontend:** TypeScript ~6.0 + Vite 8, HTML/CSS sem framework, `fetch` para falar com os MS. Chart.js 4.5 está no `package.json`, mas o gráfico usa a cópia carregada por CDN em `paginas/minhasVagas.html` (`declare const Chart` em `graficoCompetencias.ts`).
+- **Frontend Angular:** Angular 21.2 (standalone, zoneless, signals, Reactive Forms, Router com `withComponentInputBinding()` e `HttpClient`), TypeScript ~5.9, RxJS 7.8 e Chart.js 4.6 pelo npm, registrado só com os módulos usados. Testes com Vitest 4 e jsdom pelo `ng test`. Prettier 3 (aspas simples, largura 100) só como dependência de desenvolvimento. Exige Node 22 (o Angular 22 não atende o Node da máquina) e npm 11: o npm 9.2.0 da distro não instala o Angular 21.
 
 ## Estrutura
 
@@ -128,6 +132,24 @@ frontend/
     api/             http.ts (fetch, URL base de cada MS, o modo spring e ErroApi) e api.ts (uma função por endpoint)
     telas/           telaAcesso, telaCandidato, telaCompetencia, telaMinhasVagas,
                      telaCandidatosDaVaga, telaVaga, telaRecrutadores
+frontend-angular/
+  angular.json       porta 5173; configurações development, production e spring
+  package.json       scripts start, start:spring, build e test
+  public/icones/     curtir.png e passar.png
+  src/
+    index.html, main.ts, styles.css (estilo global portado do frontend/style.css)
+    environments/    environment.ts (MS Micronaut 8081 a 8084) e environment.spring.ts (Núcleo 8086, Competências 8087)
+    testes/          dados-ficticios.ts, só para os testes
+    app/
+      app.ts, app.config.ts, app.routes.ts (rotas com guards; perfil-empresa carregado sob demanda)
+      modelos/       tipos do domínio, das sessões e dos corpos da API (CandidatoAnonimo para empresa e recrutador)
+      api/           ClienteApi (único que usa HttpClient; URL de cada MS e ErroApi), um service por MS e conversoes.ts
+      sessao/        SessaoService (sessionStorage), guards.ts e paginas-iniciais.ts
+      regras/        afinidade, competências escolhidas e contagem do gráfico
+      formularios/   validadores, mensagens de erro, leitura com os campos aparados e campoDeTexto
+      compartilhado/ cabecalho, mensagem, erro-de-campo, card, fila-de-cards e grafico-competencias
+      telas/         home, login, cadastro-candidato, cadastro-empresa, competencias, perfil-candidato,
+                     fila-de-vagas, cadastro-vaga, perfil-empresa, vagas-recrutador, candidatos-da-vaga, recrutadores
 ```
 
 Fluxo das camadas em cada MS: `http` (controller) → `service` → `repositorio` (interface) ← `dao` → `banco`. Com o Kafka: no MS Vagas, `service` → `mensageria` (interface `PublicadorDeVagas`) → Kafka; no MS E-mails, Kafka → `mensageria` (consumidor) → `service` → `repositorio` e `email` (interface `EnviadorDeEmails`). Nos MS Spring: `controller` → `service` → `repositorio` (Spring Data JPA, sem `dao`) e `service` → `integracao` → outro MS.
@@ -223,6 +245,7 @@ O MS E-mails não tem rotas de negócio: qualquer caminho responde `404` no mesm
 - Credenciais corretas respondem `200` com `{tipo, id, nome}` — e, para o recrutador, também `idEmpresa`. Nada mais. E-mail ou senha errados respondem `401` com a mensagem genérica `E-mail ou senha inválidos`; `tipo` fora dos três valores é `400`.
 - **Não há sessão no servidor:** nem token, nem cookie. Os MS não sabem quem está chamando e nenhuma rota exige login. Quem está logado é só o que o frontend guarda no `sessionStorage` (`sessao.ts`) e reenvia como `idCandidato`/`idEmpresa`/`idRecrutador`; qualquer cliente pode enviar outro `id`.
 - No frontend, cada página declara no `<body>` quem pode vê-la (`data-perfil-exigido`, que aceita uma lista como `"empresa,recrutador"`, ou `data-somente-deslogado`) e `navegacao.ts` redireciona quem não se encaixa. É conveniência de navegação, não segurança.
+- No Angular, o mesmo papel é dos guards de `sessao/guards.ts` em cada rota (`perfilExigido(...)`, `somenteDeslogado` e `tipoDeLoginValido`), que mandam quem está logado com outro perfil para a página inicial dele, quem não está logado para o login do perfil da rota e um `:tipo` de login inválido para a home. Também é conveniência de navegação, não segurança.
 
 ### Notificação de vagas por e-mail (MS Vagas e MS E-mails, com Kafka)
 
@@ -288,7 +311,7 @@ Replicadas da API antiga na feature `backend-micronaut`, por decisão do autor, 
 
 - **Leituras abertas:** `GET /vagas` (MS Vagas) devolve `empresa: {id, nome}`; `GET /candidatos`, `GET /candidatos/{id}`, `GET /empresas` e `GET /empresas/{id}` (MS Usuários) devolvem o cadastro completo (sem a senha) para qualquer cliente, sem autenticação. O frontend depende dessas rotas: as telas da empresa usam `GET /candidatos` e a do candidato usa `GET /vagas`.
 - **`POST /competencias`** (MS Competências): responde com o perfil completo do candidato (nome, sobrenome, CPF, e-mail, data de nascimento, país e CEP, sem a senha) e aceita qualquer `idCandidato`, sem autenticação. Quem souber um `id` acrescenta competências e recebe o cadastro de volta. O frontend ignora essa resposta.
-- **Frontend recebe mais do que mostra:** as telas da empresa trazem o cadastro completo de todos os candidatos e só renderizam `Candidato {id}`, formação, descrição e competências; a tela do candidato traz `empresa: {id, nome}` em cada vaga e não exibe a empresa. O dado proibido chega ao navegador e aparece no DevTools.
+- **Frontend recebe mais do que mostra:** as telas da empresa trazem o cadastro completo de todos os candidatos e só renderizam `Candidato {id}`, formação, descrição e competências; a tela do candidato traz `empresa: {id, nome}` em cada vaga e não exibe a empresa. O dado proibido chega ao navegador e aparece no DevTools. Vale para os dois frontends: o Angular converte a resposta em `CandidatoAnonimo` e descarta a empresa da vaga logo no service de API, mas a resposta completa continua passando pela rede.
 - **Nenhuma rota tem autenticação:** existe `POST /login`, mas nenhuma outra rota confere quem chama. Qualquer cliente pode chamar `GET /candidatos`, `POST /curtidas` ou `POST /competencias` com o `id` que quiser.
 - **`PUT` e `DELETE` sem autenticação:** os `PUT` e `DELETE` de candidato, empresa, vaga, competência e recrutador também ficam abertos — ampliação autorizada pelo autor na spec `backend-micronaut`. Quem souber um `id` altera ou exclui o registro. Não expõem dado novo (as respostas são as mesmas dos `GET`), mas o risco de integridade aumentou.
 - **Rotas de recrutador sem autenticação:** aceitam qualquer `idEmpresa` e `idRecrutador`. Quem souber o `id` de uma empresa cadastra, altera e remove recrutadores dela e lê nome, área, descrição e e-mail deles. A spec do recrutador (seção 4.3) autorizou e deixou a autenticação para feature própria.
@@ -363,6 +386,17 @@ Cada MS roda a partir da própria pasta; no Windows use `gradlew.bat` (ou `./gra
   No modo `spring` (`import.meta.env.MODE`), o `http.ts` manda usuários, vagas e curtidas para o Núcleo (`VITE_SPRING_NUCLEO_URL`, padrão `http://localhost:8086`) e competências para o MS Competências Spring (`VITE_SPRING_COMPETENCIAS_URL`, padrão `http://localhost:8087`).
 
   O fluxo começa em `index.html` (escolher candidato, empresa ou recrutador) e a sessão fica no `sessionStorage`: fechar a aba desloga.
+- **Frontend Angular:** exige os MS no ar, como o `frontend/`, e mostra a mesma mensagem quando um deles cai. As URLs ficam em `src/environments/environment.ts` (Micronaut) e `environment.spring.ts` (Núcleo 8086 e Competências 8087), versionados com os valores padrão; para trocar uma URL, edite o arquivo (não há variável como as `VITE_URL_*`).
+
+  ```bash
+  cd frontend-angular
+  npx -y npm@11 install    # uma vez; com um npm 11 no sistema, basta npm install
+  npm start                # ng serve em http://localhost:5173, falando com os MS Micronaut
+  npm run start:spring     # o mesmo, falando com os MS Spring
+  npm run build            # checagem de tipos e build de produção em dist/
+  ```
+
+  **Conflito de porta:** o `ng serve` e o Vite do `frontend/` usam a 5173, que é a única origem liberada no CORS dos MS; rode um de cada vez. A sessão também fica no `sessionStorage`, e o fluxo começa em `/` (escolher o perfil).
 
 ### Docker (desafio Docker)
 
@@ -380,7 +414,7 @@ docker compose down -v           # idem, apagando o volume do banco (a próxima 
 - **Rede:** os containers se acham pelo nome do serviço. Os MS usam `jdbc:postgresql://postgres:5432/linketinder`, o Kafka em `kafka:29092` (listener `INTERNO`, que não é publicado no host) e o SMTP em `mailpit:1025`. Do host, o Kafka continua em `localhost:9092` (listener `EXTERNO`), o Postgres do container em `localhost:5433` (a `5432` fica livre para um Postgres local) e cada MS na porta de sempre, tudo preso a `127.0.0.1`.
 - **Ordem:** os MS esperam o `postgres` ficar saudável (`pg_isready` por TCP, que só responde depois do script); o MS Vagas e o MS E-mails também esperam o `kafka` (`kafka-broker-api-versions.sh`). Os MS não têm `healthcheck` nem `restart`.
 - **Variáveis:** o compose fixa as de banco, Kafka e SMTP de cada MS e `MICRONAUT_SERVER_HOST=0.0.0.0`, para o Netty atender pela rede do container. O fuso dos MS vem de `TZ`, com padrão `America/Sao_Paulo` e trocável por `LINKETINDER_FUSO_HORARIO` no `.env` — sem isso o container usa UTC, e o horário do e-mail de vaga nova (gerado pelo MS Vagas) sai em UTC. `LINKETINDER_FRONTEND_ORIGEM` e `LINKETINDER_EMAIL_REMETENTE` também podem vir do `.env`; o padrão é o mesmo de fora do Docker.
-- **Frontend:** `npm run dev` em `frontend/`, como sempre, sem mudança no `http.ts`.
+- **Frontend:** `npm run dev` em `frontend/`, como sempre, sem mudança no `http.ts`; ou `npm start` em `frontend-angular/`. Nenhum dos dois vai para o Docker.
 - **Conflito de portas:** o compose inteiro e o `iniciar.sh` usam as portas 8081 a 8085; rode um ou outro. Os MS Spring não estão no compose.
 
 ## Como testar
@@ -400,7 +434,8 @@ cd microsservicos/ms-usuarios
 - **Kafka e e-mail nos testes:** o `application-test.yml` do MS Vagas e do MS E-mails desliga o Kafka (`kafka.enabled: false`). O publicador, o consumidor, o leitor da mensagem, o texto do e-mail e o `EnviadorDeEmailsSmtp` são testados sem Kafka nem SMTP, com `Mock` das interfaces (`PublicadorDeVagas`, `ClienteKafkaDeVagas`, `CandidatoRepositorio`, `EnviadorDeEmails`, `EmailSender`, `RegistroDoServidor`); o consumidor é chamado direto, com o `LeitorDeMensagem` e o `NotificacaoService` reais. A ida e volta pelo Kafka e a entrega no Mailpit dependem de conferência manual com o `docker-compose` no ar.
 - Interface simulada por `Mock` não declara exceção checada: se o teste precisa lançar `SQLException` por um mock, o método da interface declara `throws SQLException` (como `CandidatoRepositorio.listarEmails()` no MS E-mails); senão o Spock a entrega embrulhada em `UndeclaredThrowableException`.
 - Cada MS Spring tem a própria suíte, que roda sem banco: `cd microsservicos-spring/nucleo` (ou `competencias`) e `./gradlew test`. Os services usam `Mock` dos repositórios do Spring Data e da interface do outro MS (`integracao/`); os controllers são chamados pelo MockMvc (`ClienteDeTeste`), com o `TratadorDeErros` da aplicação; os clientes HTTP são testados com o `MockRestServiceServer`. O `AplicacaoSpec` sobe a aplicação inteira no perfil `test`, com o Hibernate impedido de abrir conexão: mapeamento JPA ou consulta JPQL errada derruba o contexto. O SQL nativo (`ON CONFLICT` e o match) depende de conferência manual com o PostgreSQL.
-- O frontend não tem testes unitários e não precisa ter (dispensado pelo desafio); valide com `npx tsc --noEmit` e manualmente no navegador.
+- O `frontend/` não tem testes unitários e não precisa ter (dispensado pelo desafio); valide com `npx tsc --noEmit` e manualmente no navegador.
+- O `frontend-angular/` tem testes unitários (Vitest com jsdom, sem navegador nem backend): `cd frontend-angular` e `npm test -- --watch=false`. Cobrem o `ClienteApi` e os services de API (URL, método, corpo e tradução de erros, com `HttpTestingController`), as conversões (incluindo o `CandidatoAnonimo`), a sessão, os guards, as regras, os validadores, as mensagens de erro e o `MensagemService`. Os componentes, o gráfico, a navegação real e o modo `spring` dependem de conferência manual no navegador, com os MS no ar. `npm run build` faz a checagem de tipos dos templates. Instale com o npm 11 (`npx -y npm@11 install`).
 - Toda mudança de comportamento no backend deve vir com spec nova ou ajustada, e a suíte deve passar antes de considerar a tarefa concluída.
 
 ### Pipeline no Jenkins
@@ -435,6 +470,7 @@ cd microsservicos/ms-usuarios
 - **Estilo Groovy:** tipos explícitos em vez de `def`; sem modificador de visibilidade em classes e métodos públicos; dependências como `private final`; constantes `static final` em `MAIUSCULAS`; indentação de 4 espaços; cabeçalho `@author Guilherme Lima Conte` nas classes.
 - **Frontend:** uma tela por módulo em `ts/telas/`; o acesso aos MS fica em `ts/api/` (`http.ts` tem a URL base de cada MS, monta a requisição e lança `ErroApi`; `api.ts` tem uma função por endpoint, usando o cliente do MS daquela rota) e nenhum outro módulo chama `fetch`; tipos em `modelos.ts`, DOM e mensagens em `dom.ts`, sessão em `sessao.ts`, caminhos entre páginas em `navegacao.ts`. Funções exportadas com nomes em português. `main.ts` é o único ponto de entrada e só liga o que existe na página aberta.
 - **Nada de `innerHTML`:** texto vindo do usuário ou do banco entra no DOM por `textContent` ou por elementos criados com `createElement`.
+- **Frontend Angular:** componentes standalone com signals, sem o sufixo `.component` nos arquivos; uma tela por pasta em `src/app/telas/`, peças reaproveitadas em `compartilhado/`. Só o `ClienteApi` usa `HttpClient`; as telas chamam os services de `api/`, que devolvem os modelos de `modelos/`. As telas da empresa e do recrutador recebem candidatos já convertidos em `CandidatoAnonimo` (id, formação, descrição e competências). Formulários reativos com os validadores de `formularios/`; os valores são aparados ao ler, menos a senha. Regras puras (afinidade, competências, gráfico) em `regras/`, testadas sem componente. Mensagens pelo `MensagemService`. Texto vai para o template por interpolação: nada de `[innerHTML]` nem `bypassSecurityTrust*`. Formatação com o Prettier do projeto (`npx prettier --write src/app src/styles.css`). Testes nomeados em português, dados de `src/testes/dados-ficticios.ts`.
 
 ## Restrições
 
@@ -443,7 +479,7 @@ cd microsservicos/ms-usuarios
 - Não altere o schema, o contrato da API nem as dependências dos `build.gradle` dos MS ou do `package.json` sem perguntar.
 - Não crie comunicação HTTP entre MS, código compartilhado entre eles, API gateway, tópico Kafka novo nem Docker sem pedido explícito. A única comunicação HTTP autorizada é a dos dois MS Spring entre si; a única mensageria, o tópico `vagas-criadas` (MS Vagas → MS E-mails); o único Docker, o `microsservicos/docker-compose.yml` com Postgres, Kafka, Mailpit e os cinco MS Micronaut (cada um com o próprio `Dockerfile`). Não ponha o frontend nem os MS Spring no Docker sem pedido explícito.
 - Não aponte o SMTP do MS E-mails para um provedor real sem pedido explícito: os e-mails da carga inicial podem ser de pessoas reais.
-- Não quebre a separação de camadas (ex.: SQL fora de `dao`, regra de negócio no controller, `fetch` fora de `ts/api/`).
+- Não quebre a separação de camadas (ex.: SQL fora de `dao`, regra de negócio no controller, `fetch` fora de `ts/api/`, `HttpClient` fora de `frontend-angular/src/app/api/`).
 - **Use dados fictícios.** Em scripts de carga e testes, nunca use CPFs, e-mails ou nomes reais. O mesmo vale para exemplos na documentação e para cadastros feitos em conferência manual, que devem ser apagados ao final.
 - **Nunca faça commit de credenciais.** Senhas de banco, chaves de API e arquivos `.env` ficam fora do repositório: leia de variável de ambiente e não escreva o valor em código, teste, script ou documentação. Os `.gitignore` da raiz do projeto, do `frontend/` e de cada MS ignoram `.env`.
 - Não faça commit nem push por conta própria.
