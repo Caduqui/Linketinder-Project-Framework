@@ -7,12 +7,12 @@ export const environment: ConfiguracaoDeAmbiente = {
     usuarios: URL_NUCLEO,
     competencias: 'http://localhost:8087',
     vagas: URL_NUCLEO,
-    curtidas: URL_NUCLEO
+    curtidas: URL_NUCLEO,
   },
   nomesDosServicos: {
     usuarios: 'serviço núcleo',
     competencias: 'serviço de competências',
     vagas: 'serviço núcleo',
-    curtidas: 'serviço núcleo'
-  }
+    curtidas: 'serviço núcleo',
+  },
 };

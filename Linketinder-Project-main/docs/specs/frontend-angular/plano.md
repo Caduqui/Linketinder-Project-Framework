@@ -134,7 +134,7 @@ Os testes cobrem `ClienteApi` e os services de API (URL, método, corpo e tradu�
 - **Validação:** `npm test -- --watch=false` e `npm run build` (CA-12, parte).
 - **Anonimato:** a mensagem de erro repete só o texto do MS, que nunca traz valor digitado (regra do backend); o cliente não registra nada no console.
 - **CHANGELOG:** Adicionado — Cliente HTTP do Angular, que chama cada MS pela própria URL e traduz as falhas para as mensagens do frontend atual (spec `frontend-angular`, tarefa 2).
-- **Situação:** pendente.
+- **Situação:** implementada, aguardando conferência do autor. `ng test`: 6 testes, 0 falhas; `ng build` sem erro. A troca de environment do modo `spring` foi conferida rodando a mesma suíte com `--build-target=frontend-angular:build:development,spring`: a requisição de vagas foi para `http://localhost:8086/vagas` (e os 6 testes, que esperam as portas Micronaut, falharam como previsto).
 
 ### 3. Services de API e conversões anônimas
 
