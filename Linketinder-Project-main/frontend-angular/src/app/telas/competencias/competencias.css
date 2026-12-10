@@ -1,0 +1,31 @@
+.catalogo {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.catalogo legend {
+  margin-bottom: 0.6rem;
+  padding: 0;
+  font-family: 'Inter', sans-serif;
+}
+
+.lista-competencias {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.opcao-competencia {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+}
+
+.aviso {
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.9rem;
+}

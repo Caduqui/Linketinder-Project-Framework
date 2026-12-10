@@ -284,7 +284,7 @@ Os testes cobrem `ClienteApi` e os services de API (URL, método, corpo e tradu�
   - com o MS Competências parado, aparece a mensagem de conexão.
 - **Anonimato:** o componente ignora o corpo da resposta, que traz o perfil completo (pendência conhecida). Conferir que nada dele aparece na tela.
 - **CHANGELOG:** Adicionado — Tela de inserção de competências no Angular, com o catálogo do MS Competências e competências novas digitadas (spec `frontend-angular`, tarefa 9).
-- **Situação:** pendente.
+- **Situação:** implementada, aguardando conferência do autor. `ng build` sem erro. Conferido no navegador com os MS Usuários e Competências no ar (candidato fictício `@example.com`; o candidato, as competências dele e a competência nova do catálogo foram apagados ao final): o catálogo aparece em caixas de marcar; enviar sem nada mostra `Selecione ou digite ao menos uma competência.` sem requisição; marcar Java e SQL e digitar ` Kotlin TesteAngular , java, sql ` envia `{"idCandidato":7,"competencias":["Java","SQL","Kotlin TesteAngular"]}`, recebe `201`, mostra `Competências inseridas` e vai para `/candidato/perfil`; com o MS Competências parado, aparece a mensagem de conexão, e enviar uma digitada mostra a mesma mensagem e reabilita o botão; nada do perfil da resposta aparece na tela. Decisões além do plano: as caixas são um `FormRecord<FormControl<boolean>>` pelo id da competência, no mesmo `FormGroup` do campo digitado; a tela avisa "Carregando competências…", catálogo vazio e catálogo indisponível (com o MS fora do ar, o candidato ainda pode digitar); a regra global de largura dos campos não vale mais para caixas de marcar e botões de opção.
 
 ### 10. Perfil do candidato com a lista de todas as vagas
 

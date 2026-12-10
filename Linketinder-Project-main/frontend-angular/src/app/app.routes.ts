@@ -3,6 +3,7 @@ import { Routes } from '@angular/router';
 import { perfilExigido, somenteDeslogado, tipoDeLoginValido } from './sessao/guards';
 import { CadastroCandidato } from './telas/cadastro-candidato/cadastro-candidato';
 import { CadastroEmpresa } from './telas/cadastro-empresa/cadastro-empresa';
+import { Competencias } from './telas/competencias/competencias';
 import { EmConstrucao } from './telas/em-construcao/em-construcao';
 import { Home } from './telas/home/home';
 import { Login } from './telas/login/login';
@@ -20,7 +21,7 @@ export const routes: Routes = [
   { path: 'cadastro/empresa', component: CadastroEmpresa, canActivate: [somenteDeslogado] },
   {
     path: 'candidato/competencias',
-    component: EmConstrucao,
+    component: Competencias,
     canActivate: [perfilExigido('candidato')],
   },
   { path: 'candidato/perfil', component: EmConstrucao, canActivate: [perfilExigido('candidato')] },

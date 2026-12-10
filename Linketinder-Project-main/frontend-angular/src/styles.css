@@ -159,7 +159,7 @@ select.ng-touched.ng-invalid {
   background-color: #115e59;
 }
 
-form input,
+form input:not([type='checkbox']):not([type='radio']),
 form textarea,
 form select {
   box-sizing: border-box;
