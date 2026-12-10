@@ -5,6 +5,7 @@ import { CadastroCandidato } from './telas/cadastro-candidato/cadastro-candidato
 import { CadastroEmpresa } from './telas/cadastro-empresa/cadastro-empresa';
 import { Competencias } from './telas/competencias/competencias';
 import { EmConstrucao } from './telas/em-construcao/em-construcao';
+import { PerfilCandidato } from './telas/perfil-candidato/perfil-candidato';
 import { Home } from './telas/home/home';
 import { Login } from './telas/login/login';
 
@@ -24,7 +25,11 @@ export const routes: Routes = [
     component: Competencias,
     canActivate: [perfilExigido('candidato')],
   },
-  { path: 'candidato/perfil', component: EmConstrucao, canActivate: [perfilExigido('candidato')] },
+  {
+    path: 'candidato/perfil',
+    component: PerfilCandidato,
+    canActivate: [perfilExigido('candidato')],
+  },
   { path: 'candidato/vagas', component: EmConstrucao, canActivate: [perfilExigido('candidato')] },
   { path: 'empresa/perfil', component: EmConstrucao, canActivate: [perfilExigido('empresa')] },
   { path: 'empresa/vagas/nova', component: EmConstrucao, canActivate: [perfilExigido('empresa')] },

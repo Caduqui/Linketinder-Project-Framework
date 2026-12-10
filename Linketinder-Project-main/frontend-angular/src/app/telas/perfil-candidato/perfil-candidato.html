@@ -1,0 +1,53 @@
+<div class="perfil">
+  <section class="coluna" aria-labelledby="titulo-meu-perfil">
+    <h2 id="titulo-meu-perfil">Meu perfil</h2>
+
+    @if (candidato(); as candidato) {
+      <dl class="dados card">
+        <dt>Nome</dt>
+        <dd>{{ candidato.nome }} {{ candidato.sobrenome }}</dd>
+        <dt>Formação</dt>
+        <dd>{{ candidato.formacao || 'Não informado' }}</dd>
+        <dt>Descrição</dt>
+        <dd>{{ candidato.descricao || 'Não informado' }}</dd>
+        <dt>Competências</dt>
+        <dd>
+          @if (candidato.competencias.length > 0) {
+            {{ candidato.competencias.join(', ') }}
+          } @else {
+            Nenhuma competência cadastrada.
+            <a routerLink="/candidato/competencias">Cadastrar competências</a>
+          }
+        </dd>
+      </dl>
+      <a class="botao-link" routerLink="/candidato/vagas">Curtir vagas</a>
+    } @else if (candidatoIndisponivel()) {
+      <p class="aviso">Não foi possível carregar seus dados.</p>
+    } @else {
+      <p class="aviso">Carregando seus dados…</p>
+    }
+  </section>
+
+  <section class="coluna" aria-labelledby="titulo-vagas">
+    <h2 id="titulo-vagas">Todas as vagas</h2>
+
+    @if (vagasOrdenadas(); as vagas) {
+      <ul>
+        @for (vaga of vagas; track vaga.item.id) {
+          <li
+            app-card
+            [titulo]="vaga.item.nome"
+            [afinidade]="vaga.afinidade"
+            [linhas]="linhasDaVaga(vaga.item)"
+          ></li>
+        } @empty {
+          <li class="card aviso-vazio">Nenhuma vaga cadastrada no momento.</li>
+        }
+      </ul>
+    } @else if (vagasIndisponiveis() || candidatoIndisponivel()) {
+      <p class="aviso">Não foi possível carregar as vagas.</p>
+    } @else {
+      <p class="aviso">Carregando vagas…</p>
+    }
+  </section>
+</div>

@@ -1,0 +1,10 @@
+<strong class="card-titulo">{{ titulo() }}</strong>
+@if (afinidade() !== undefined) {
+  <span class="card-afinidade">{{ afinidade() }}% de afinidade</span>
+}
+@for (linha of linhas(); track linha[0]) {
+  <p>
+    <strong>{{ linha[0] }}:</strong> {{ linha[1].trim() || 'Não informado' }}
+  </p>
+}
+<ng-content />

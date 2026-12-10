@@ -1,0 +1,59 @@
+.perfil {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 2rem;
+  padding: 0 1rem;
+}
+
+.coluna {
+  display: flex;
+  flex-direction: column;
+  width: 30rem;
+  max-width: 100%;
+}
+
+.coluna h2 {
+  width: auto;
+  margin: 1rem 0;
+  padding: 0.3rem;
+  color: #ffffff;
+}
+
+.coluna ul {
+  width: auto;
+  margin: 0;
+}
+
+.dados {
+  margin: 0 0 0.8rem 0;
+  padding: 0.8rem;
+  font-family: 'Inter', sans-serif;
+}
+
+.dados dt {
+  font-weight: 600;
+}
+
+.dados dd {
+  margin: 0 0 0.6rem 0;
+}
+
+.dados a {
+  color: #0f766e;
+  font-weight: 600;
+}
+
+.botao-link {
+  align-self: flex-start;
+}
+
+.aviso,
+.aviso-vazio {
+  font-family: 'Inter', sans-serif;
+}
+
+.aviso-vazio {
+  padding: 0.8rem;
+}
