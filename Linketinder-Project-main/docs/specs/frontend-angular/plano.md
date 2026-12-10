@@ -36,6 +36,7 @@ frontend-angular/
   .gitignore              o do CLI + .env
   public/favicon.ico
   src/
+    testes/dados-ficticios.ts   dados fictícios dos testes (fora do build da aplicação)
     index.html, main.ts, styles.css
     environments/
       environment.ts          URLs Micronaut 8081–8084 e nomes dos serviços
@@ -154,7 +155,7 @@ Os testes cobrem `ClienteApi` e os services de API (URL, método, corpo e tradu�
 - **Validação:** `npm test -- --watch=false` e `npm run build` (CA-15, parte).
 - **Anonimato:** prova por teste que os tipos reduzidos não carregam campos proibidos.
 - **CHANGELOG:** Adicionado — Services de API do Angular para os MS Usuários, Competências, Vagas e Curtidas, com candidatos anônimos e vagas sem a empresa já na saída do service (spec `frontend-angular`, tarefa 3).
-- **Situação:** pendente.
+- **Situação:** implementada, aguardando conferência do autor. `ng test`: 26 testes em 7 arquivos, 0 falhas; `ng build` sem erro. Decisões além do plano: `listarEmpresas` do `api.ts` atual não foi portada (nenhuma tela a usa); os dados fictícios dos testes ficam em `src/testes/dados-ficticios.ts`, excluído do `tsconfig.app.json` e incluído no `tsconfig.spec.json`.
 
 ### 4. Sessão e guards de rota
 
