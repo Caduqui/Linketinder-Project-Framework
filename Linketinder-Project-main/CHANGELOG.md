@@ -23,6 +23,9 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 - Sincronização da documentação do microsserviço com o estado atual do código e do repositório, incluindo `AGENTS.md`, `docs/specs/microservico/spec.md` e `docs/specs/microservico/plano.md` (revisão de 2026-10-13).
 
 ### Adicionado
+- Regras do frontend Angular para o índice de afinidade, a junção das competências
+  escolhidas e a contagem de candidatos por competência (spec `frontend-angular`,
+  tarefa 5).
 - Sessão no `sessionStorage` e guards de rota por perfil no Angular, com os
   mesmos redirecionamentos do frontend atual (spec `frontend-angular`, tarefa 4).
 - Services de API do Angular para os MS Usuários, Competências, Vagas e Curtidas,

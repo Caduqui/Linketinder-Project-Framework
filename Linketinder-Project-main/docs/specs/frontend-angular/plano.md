@@ -200,7 +200,7 @@ Os testes cobrem `ClienteApi` e os services de API (URL, método, corpo e tradu�
 - **Validação:** `npm test -- --watch=false` (CA-07, CA-08 parte).
 - **Anonimato:** a contagem devolve só nomes de competência e números.
 - **CHANGELOG:** Adicionado — Regras do frontend Angular para o índice de afinidade, a junção das competências escolhidas e a contagem de candidatos por competência (spec `frontend-angular`, tarefa 5).
-- **Situação:** pendente.
+- **Situação:** implementada, aguardando conferência do autor. `ng test`: 60 testes em 12 arquivos, 0 falhas; `ng build` sem erro. Decisões além do plano: `ordenarPorAfinidade` aceita a função de sorteio como parâmetro opcional (padrão `Math.random`), para o teste do empate ser determinístico; `juntarCompetenciasEscolhidas` recebe o catálogo como lista de nomes; a contagem do gráfico conta cada candidato uma vez por competência, mesmo que ele a tenha com duas grafias, e ignora nomes vazios.
 
 ### 6. Validadores e mensagens dos formulários
 
