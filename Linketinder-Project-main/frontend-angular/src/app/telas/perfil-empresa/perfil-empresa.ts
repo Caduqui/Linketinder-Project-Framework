@@ -13,9 +13,6 @@ import { contarCandidatosPorCompetencia } from '../../regras/contagem-de-compete
 import { SessaoService } from '../../sessao/sessao.service';
 
 /**
- * Perfil da empresa: as vagas dela, a lista anônima de todos os candidatos e o gráfico de
- * candidatos por competência (RN-17, P-04). Os candidatos chegam como CandidatoAnonimo (RN-22).
- * Cada bloco carrega e mostra o próprio erro.
  *
  * @author Guilherme Lima Conte
  */

@@ -12,8 +12,6 @@ import { calcularAfinidade, ordenarPorAfinidadeEId } from '../../regras/afinidad
 import { SessaoService } from '../../sessao/sessao.service';
 
 /**
- * Perfil do candidato: os dados dele e a lista de todas as vagas, por afinidade e depois pelo id
- * (RN-14, P-03). As vagas chegam sem a empresa (RN-22).
  *
  * @author Guilherme Lima Conte
  */

@@ -1,8 +1,6 @@
 import { FormGroup } from '@angular/forms';
 
 /**
- * Valores do formulário prontos para o envio: textos sem os espaços das pontas, menos os campos
- * listados (por padrão, a senha). Inclui os campos desabilitados.
  *
  * @author Guilherme Lima Conte
  */

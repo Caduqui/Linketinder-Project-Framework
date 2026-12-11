@@ -1,10 +1,8 @@
 /**
- * Junção das competências marcadas no catálogo com as digitadas pelo candidato (RN-13).
  *
  * @author Guilherme Lima Conte
  */
 
-/** Separa o texto por vírgula, apara cada item e descarta os vazios. */
 export function separarPorVirgula(texto: string): string[] {
   return texto
     .split(',')
@@ -12,15 +10,7 @@ export function separarPorVirgula(texto: string): string[] {
     .filter((item) => item.length > 0);
 }
 
-/**
- * Junta as marcadas com as digitadas, troca o nome pelo do catálogo quando coincidem ignorando a
- * caixa e tira as repetidas, mantendo a primeira ocorrência.
- */
-export function juntarCompetenciasEscolhidas(
-  marcadas: readonly string[],
-  digitadas: string,
-  catalogo: readonly string[],
-): string[] {
+export function juntarCompetenciasEscolhidas(marcadas: readonly string[], digitadas: string, catalogo: readonly string[],): string[] {
   const nomeNoCatalogo = new Map(catalogo.map((nome) => [nome.trim().toLowerCase(), nome.trim()]));
   const escolhidas = new Map<string, string>();
 

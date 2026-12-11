@@ -5,7 +5,6 @@ import { TIPOS_DE_USUARIO, TipoUsuario, UsuarioLogado } from '../modelos/sessao'
 const CHAVE_USUARIO = 'usuariologado';
 
 /**
- * Guarda quem está logado no sessionStorage, só com tipo, id, nome e, para o recrutador, idEmpresa.
  *
  * @author Guilherme Lima Conte
  */
@@ -43,7 +42,7 @@ export class SessaoService {
         return somenteCamposDaSessao(usuario);
       }
     } catch {
-      // JSON inválido: a sessão é descartada abaixo.
+      // JSON inválido: a sessão é descartada abaixo
     }
 
     sessionStorage.removeItem(CHAVE_USUARIO);

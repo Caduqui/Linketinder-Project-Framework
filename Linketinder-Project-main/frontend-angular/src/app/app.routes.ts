@@ -14,7 +14,6 @@ import { Home } from './telas/home/home';
 import { Login } from './telas/login/login';
 
 /**
- * Rotas da SPA, cada uma com o guard do perfil que pode abri-la (RN-07).
  *
  * @author Guilherme Lima Conte
  */
@@ -36,7 +35,6 @@ export const routes: Routes = [
   { path: 'candidato/vagas', component: FilaDeVagas, canActivate: [perfilExigido('candidato')] },
   {
     path: 'empresa/perfil',
-    // Carregada sob demanda: leva o Chart.js num pedaço separado do bundle inicial.
     loadComponent: () =>
       import('./telas/perfil-empresa/perfil-empresa').then((modulo) => modulo.PerfilEmpresa),
     canActivate: [perfilExigido('empresa')],

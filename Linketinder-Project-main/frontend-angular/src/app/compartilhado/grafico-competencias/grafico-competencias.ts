@@ -23,8 +23,6 @@ import { CandidatosPorCompetencia } from '../../regras/contagem-de-competencias'
 Chart.register(BarController, BarElement, CategoryScale, LinearScale, Legend, Tooltip);
 
 /**
- * Gráfico de barras de candidatos por competência (RN-17), com Chart.js. O eixo Y começa em zero
- * e tem passo 1. O gráfico é destruído quando a tela é deixada.
  *
  * @author Guilherme Lima Conte
  */

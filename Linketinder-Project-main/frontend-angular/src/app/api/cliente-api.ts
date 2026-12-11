@@ -9,7 +9,6 @@ import { ErroApi } from './erro-api';
 type MetodoHttp = 'GET' | 'POST' | 'DELETE';
 
 /**
- * Único ponto do frontend que usa o HttpClient: monta a URL de cada MS e traduz as falhas.
  *
  * @author Guilherme Lima Conte
  */

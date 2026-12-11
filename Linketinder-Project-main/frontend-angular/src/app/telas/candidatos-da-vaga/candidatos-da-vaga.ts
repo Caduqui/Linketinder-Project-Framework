@@ -26,9 +26,6 @@ type Estado =
   | { tipo: 'pronta'; vaga: Vaga; candidatos: CandidatoNaFila[] };
 
 /**
- * Fila de candidatos de uma vaga, para a empresa dona da vaga ou para o recrutador a quem ela foi
- * atribuída (RN-19). Os candidatos chegam como CandidatoAnonimo (RN-22) e só entram os com
- * afinidade acima de 0%.
  *
  * @author Guilherme Lima Conte
  */
@@ -47,7 +44,6 @@ export class CandidatosDaVaga implements OnInit {
   private readonly mensagens = inject(MensagemService);
   private readonly destroyRef = inject(DestroyRef);
 
-  /** O `:id` da rota. */
   readonly id = input.required<string>();
 
   protected readonly estado = signal<Estado>({ tipo: 'carregando' });
@@ -101,10 +97,7 @@ export class CandidatosDaVaga implements OnInit {
       return;
     }
 
-    const vagasDoUsuario =
-      usuario.tipo === 'empresa'
-        ? this.vagasApi.listarDaEmpresa(usuario.id)
-        : this.recrutadoresApi.listarVagas(usuario.id);
+    const vagasDoUsuario = usuario.tipo === 'empresa' ? this.vagasApi.listarDaEmpresa(usuario.id) : this.recrutadoresApi.listarVagas(usuario.id);
 
     vagasDoUsuario.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (vagas) => {
@@ -113,9 +106,7 @@ export class CandidatosDaVaga implements OnInit {
           this.estado.set({
             tipo: 'negada',
             texto:
-              usuario.tipo === 'empresa'
-                ? 'Esta vaga não existe ou não pertence à sua empresa.'
-                : 'Esta vaga não existe ou não está atribuída a você.',
+              usuario.tipo === 'empresa' ? 'Esta vaga não existe ou não pertence à sua empresa.' : 'Esta vaga não existe ou não está atribuída a você.',
           });
           return;
         }
@@ -126,10 +117,7 @@ export class CandidatosDaVaga implements OnInit {
   }
 
   private carregarCandidatos(vaga: Vaga): void {
-    this.usuariosApi
-      .listarCandidatosAnonimos()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
+    this.usuariosApi.listarCandidatosAnonimos().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: (candidatos) => {
           const naFila = ordenarPorAfinidade(candidatos, (candidato) =>
             calcularAfinidade(candidato.competencias, vaga.competencias),
@@ -150,7 +138,6 @@ export class CandidatosDaVaga implements OnInit {
   }
 }
 
-/** Só aceita inteiro positivo escrito com dígitos. */
 function lerIdDaVaga(texto: string): number | null {
   if (!/^\d+$/.test(texto)) {
     return null;

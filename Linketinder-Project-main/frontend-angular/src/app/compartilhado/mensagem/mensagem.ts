@@ -3,7 +3,6 @@ import { Component, inject } from '@angular/core';
 import { MensagemService } from './mensagem.service';
 
 /**
- * Área de mensagens da tela, com o texto sempre interpolado (RN-09).
  *
  * @author Guilherme Lima Conte
  */

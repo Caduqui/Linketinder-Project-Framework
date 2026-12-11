@@ -1,5 +1,4 @@
 /**
- * Índice de afinidade entre candidato e vaga e as ordenações das filas e da lista do perfil.
  *
  * @author Guilherme Lima Conte
  */
@@ -9,11 +8,7 @@ export interface ComAfinidade<T> {
   afinidade: number;
 }
 
-/** Competências em comum ÷ competências da vaga, em porcentagem arredondada (RN-21). */
-export function calcularAfinidade(
-  competenciasDoCandidato: readonly string[],
-  competenciasDaVaga: readonly string[],
-): number {
+export function calcularAfinidade(competenciasDoCandidato: readonly string[], competenciasDaVaga: readonly string[],): number {
   if (competenciasDaVaga.length === 0) {
     return 0;
   }
@@ -24,16 +19,10 @@ export function calcularAfinidade(
   return Math.round((emComum.length / competenciasDaVaga.length) * 100);
 }
 
-/** Ordem decrescente de afinidade, com empate desfeito por sorteio (filas, RN-15 e RN-19). */
-export function ordenarPorAfinidade<T>(
-  itens: readonly T[],
-  afinidadeDe: (item: T) => number,
-  sortear: () => number = Math.random,
-): ComAfinidade<T>[] {
+export function ordenarPorAfinidade<T>(itens: readonly T[], afinidadeDe: (item: T) => number, sortear: () => number = Math.random,): ComAfinidade<T>[] {
   return embaralhar(comAfinidade(itens, afinidadeDe), sortear).sort(porAfinidadeDecrescente);
 }
 
-/** Ordem decrescente de afinidade, com empate desfeito pelo id crescente (lista do perfil, P-03). */
 export function ordenarPorAfinidadeEId<T extends { id: number }>(
   itens: readonly T[],
   afinidadeDe: (item: T) => number,

@@ -24,7 +24,6 @@ const MENU_POR_PERFIL: Readonly<Record<TipoUsuario, readonly ItemDoMenu[]>> = {
 };
 
 /**
- * Cabeçalho com o menu do perfil logado, "Logado como" e Sair (RN-08). Sem sessão, só o título.
  *
  * @author Guilherme Lima Conte
  */

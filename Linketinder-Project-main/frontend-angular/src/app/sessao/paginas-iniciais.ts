@@ -1,7 +1,6 @@
 import { TipoUsuario } from '../modelos/sessao';
 
 /**
- * Página para onde cada perfil vai depois do login e quando abre uma rota que não é dele.
  *
  * @author Guilherme Lima Conte
  */

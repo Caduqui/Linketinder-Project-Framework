@@ -20,9 +20,6 @@ export interface DadosDoCard {
 }
 
 /**
- * Fila de um card por vez, com afinidade, Curtir e Passar. Os botões ficam desabilitados durante
- * a curtida; erro na curtida mantém o card. Serve à fila de vagas do candidato e à fila de
- * candidatos da vaga.
  *
  * @author Guilherme Lima Conte
  */
@@ -37,12 +34,10 @@ export class FilaDeCards<T> {
 
   readonly itens = input.required<readonly T[]>();
   readonly montarCard = input.required<(item: T) => DadosDoCard>();
-  /** Curte o item e emite `true` quando a curtida deu match. */
   readonly curtir = input.required<(item: T) => Observable<boolean>>();
   readonly mensagemDeMatch = input.required<(item: T) => string>();
   readonly mensagemFinal = input.required<string>();
 
-  /** Volta ao primeiro card sempre que a lista de itens muda. */
   private readonly posicao = linkedSignal({ source: this.itens, computation: () => 0 });
   protected readonly curtindo = signal(false);
 

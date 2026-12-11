@@ -20,8 +20,6 @@ import { lerValoresAparados } from '../../formularios/valores-do-formulario';
 import { SessaoService } from '../../sessao/sessao.service';
 
 /**
- * Cadastro de candidato, com os validadores do ValidadorDeCadastro (RN-11). Com o 201, abre a
- * sessão e vai para a inserção de competências.
  *
  * @author Guilherme Lima Conte
  */
@@ -42,7 +40,7 @@ export class CadastroCandidato {
   protected readonly form = new FormGroup({
     nome: campoDeTexto(obrigatorioAparado, tamanhoMaximoAparado(50)),
     sobrenome: campoDeTexto(obrigatorioAparado, tamanhoMaximoAparado(50)),
-    dataNascimento: campoDeTexto(obrigatorioAparado, dataExistenteNaoFutura()),
+        dataNascimento: campoDeTexto(obrigatorioAparado, dataExistenteNaoFutura()),
     email: campoDeTexto(obrigatorioAparado, tamanhoMaximoAparado(200), formatoEmail),
     cpf: campoDeTexto(obrigatorioAparado, formatoCpf),
     pais: campoDeTexto(obrigatorioAparado, tamanhoMaximoAparado(100)),

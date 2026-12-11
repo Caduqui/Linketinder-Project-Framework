@@ -4,8 +4,6 @@ import { AbstractControl } from '@angular/forms';
 import { mensagemDeErro } from '../../formularios/mensagens-de-erro';
 
 /**
- * Erro de um campo do formulário, mostrado depois que o campo é tocado. Cita o campo e nunca o
- * valor digitado.
  *
  * @author Guilherme Lima Conte
  */

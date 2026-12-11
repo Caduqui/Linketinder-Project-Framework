@@ -1,8 +1,6 @@
 import { ValidationErrors } from '@angular/forms';
 
 /**
- * Mensagem do primeiro erro de um campo. Cita o campo e nunca o valor digitado: os textos só
- * usam o nome do campo e os limites fixos dos validadores.
  *
  * @author Guilherme Lima Conte
  */
@@ -12,8 +10,7 @@ type GeradorDeMensagem = (campo: string, detalhe: unknown) => string;
 const MENSAGENS: readonly [string, GeradorDeMensagem][] = [
   ['obrigatorio', (campo) => `O campo ${campo} é obrigatório.`],
   ['required', (campo) => `O campo ${campo} é obrigatório.`],
-  [
-    'tamanhoMaximo',
+  ['tamanhoMaximo',
     (campo, detalhe) => `O campo ${campo} deve ter no máximo ${maximoDe(detalhe)} caracteres.`,
   ],
   ['email', (campo) => `O campo ${campo} deve ser um e-mail válido, como nome@example.com.`],
@@ -48,7 +45,6 @@ export function mensagemDeErro(campo: string, erros: ValidationErrors | null): s
   return conhecido ? conhecido[1](campo, erros[conhecido[0]]) : `O campo ${campo} é inválido.`;
 }
 
-/** Só aceita o limite como número, para que nenhum texto vindo do erro entre na mensagem. */
 function maximoDe(detalhe: unknown): number | string {
   const maximo = (detalhe as { maximo?: unknown } | null)?.maximo;
   return typeof maximo === 'number' ? maximo : 'o limite de';

@@ -5,7 +5,6 @@ import { Cabecalho } from './compartilhado/cabecalho/cabecalho';
 import { Mensagem } from './compartilhado/mensagem/mensagem';
 
 /**
- * Casca da SPA: cabeçalho, área de mensagens e a tela da rota.
  *
  * @author Guilherme Lima Conte
  */

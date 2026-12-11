@@ -13,8 +13,6 @@ import { PAGINA_INICIAL_POR_PERFIL } from '../../sessao/paginas-iniciais';
 import { SessaoService } from '../../sessao/sessao.service';
 
 /**
- * Login do perfil da rota (`/login/:tipo`). A senha vai como digitada; o e-mail, sem os espaços
- * das pontas (RN-10).
  *
  * @author Guilherme Lima Conte
  */

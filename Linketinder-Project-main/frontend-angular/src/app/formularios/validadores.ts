@@ -3,10 +3,6 @@ import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { separarPorVirgula } from '../regras/competencias-escolhidas';
 
 /**
- * Validadores dos formulários, com os mesmos padrões do ValidadorDeCadastro e do
- * ValidadorDeRecrutador do MS Usuários e do ValidadorDeVaga do MS Vagas. Os textos são validados
- * sem os espaços das pontas, menos a senha. Os validadores de formato e de tamanho deixam o campo
- * vazio para o obrigatório.
  *
  * @author Guilherme Lima Conte
  */
@@ -36,7 +32,6 @@ export const formatoCnpj = validadorDeFormato(FORMATO_CNPJ, 'cnpj');
 export const formatoCep = validadorDeFormato(FORMATO_CEP, 'cep');
 export const exatamenteDuasLetras = validadorDeFormato(DUAS_LETRAS, 'duasLetras');
 
-/** Data `AAAA-MM-DD` que existe no calendário e não passa de hoje (no fuso do navegador). */
 export function dataExistenteNaoFutura(hoje: () => Date = () => new Date()): ValidatorFn {
   return (controle) => {
     const texto = textoAparado(controle);
@@ -53,7 +48,6 @@ export function dataExistenteNaoFutura(hoje: () => Date = () => new Date()): Val
   };
 }
 
-/** Senha de 6 a 50 caracteres, contando os espaços (não é aparada). */
 export const tamanhoDaSenha: ValidatorFn = (controle) => {
   const senha = typeof controle.value === 'string' ? controle.value : '';
   if (!senha) {
@@ -61,12 +55,9 @@ export const tamanhoDaSenha: ValidatorFn = (controle) => {
   }
 
   const foraDoTamanho = senha.length < TAMANHO_MINIMO_SENHA || senha.length > TAMANHO_MAXIMO_SENHA;
-  return foraDoTamanho
-    ? { tamanhoDaSenha: { minimo: TAMANHO_MINIMO_SENHA, maximo: TAMANHO_MAXIMO_SENHA } }
-    : null;
+  return foraDoTamanho ? { tamanhoDaSenha: { minimo: TAMANHO_MINIMO_SENHA, maximo: TAMANHO_MAXIMO_SENHA } } : null;
 };
 
-/** Competências separadas por vírgula: ao menos uma, cada uma com até 50 caracteres. */
 export const competenciasAte50: ValidatorFn = (controle) => {
   const texto = textoAparado(controle);
   if (!texto) {

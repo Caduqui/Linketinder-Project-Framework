@@ -3,8 +3,6 @@ import { Component, input } from '@angular/core';
 export type LinhaDoCard = readonly [rotulo: string, valor: string];
 
 /**
- * Item de lista com título, afinidade opcional e linhas "rótulo: valor". Valor vazio aparece como
- * "Não informado". Todo texto entra por interpolação (RN-09).
  *
  * @author Guilherme Lima Conte
  */
