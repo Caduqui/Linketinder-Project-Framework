@@ -1,0 +1,44 @@
+<section class="fila" aria-live="polite">
+  @if (cardAtual(); as card) {
+    <article class="card-destaque">
+      <div class="card-conteudo">
+        <h3>{{ card.titulo }}</h3>
+        <p class="card-afinidade">{{ card.afinidade }}% de afinidade</p>
+        <dl class="card-detalhes">
+          @for (linha of card.linhas; track linha[0]) {
+            <dt>{{ linha[0] }}</dt>
+            <dd>{{ linha[1].trim() || 'Não informado' }}</dd>
+          }
+        </dl>
+      </div>
+    </article>
+
+    <div class="card-acoes">
+      <!-- Ícone de curtir: NajmunNahar - Flaticon (https://www.flaticon.com/br/icones-gratis/gostar) -->
+      <button
+        type="button"
+        class="botao-acao botao-curtir"
+        title="Curtir"
+        aria-label="Curtir"
+        [disabled]="curtindo()"
+        (click)="curtirAtual()"
+      >
+        <img src="icones/curtir.png" alt="" />
+      </button>
+
+      <!-- Ícone de passar: BomSymbols - Flaticon (https://www.flaticon.com/br/icones-gratis/seta-direita) -->
+      <button
+        type="button"
+        class="botao-acao botao-passar"
+        title="Passar"
+        aria-label="Passar"
+        [disabled]="curtindo()"
+        (click)="passar()"
+      >
+        <img src="icones/passar.png" alt="" />
+      </button>
+    </div>
+  } @else {
+    <p class="fila-vazia">{{ mensagemFinal() }}</p>
+  }
+</section>

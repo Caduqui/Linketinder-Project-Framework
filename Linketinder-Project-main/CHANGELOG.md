@@ -23,6 +23,38 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 - Sincronização da documentação do microsserviço com o estado atual do código e do repositório, incluindo `AGENTS.md`, `docs/specs/microservico/spec.md` e `docs/specs/microservico/plano.md` (revisão de 2026-10-13).
 
 ### Adicionado
+- Tela de recrutadores da empresa no Angular, com cadastro, contagem por área, atribuição
+  e remoção de vagas e exclusão (spec `frontend-angular`, tarefa 15).
+- Vagas do recrutador e fila de candidatos da vaga no Angular, com curtida pela empresa
+  ou pelo recrutador (spec `frontend-angular`, tarefa 14).
+- Perfil da empresa no Angular, com as vagas, a lista anônima de todos os candidatos e
+  o gráfico de barras de candidatos por competência (Chart.js) (spec
+  `frontend-angular`, tarefa 13).
+- Tela de cadastro de vaga no Angular (spec `frontend-angular`, tarefa 12).
+- Fila de vagas do candidato no Angular, com curtir, passar e aviso de match (spec
+  `frontend-angular`, tarefa 11).
+- Perfil do candidato no Angular, com os dados dele e a lista de todas as vagas por
+  afinidade, sem a empresa (spec `frontend-angular`, tarefa 10).
+- Tela de inserção de competências no Angular, com o catálogo do MS Competências e
+  competências novas digitadas (spec `frontend-angular`, tarefa 9).
+- Telas de cadastro de candidato e de empresa no Angular, com validação por
+  `FormControl` e envio aos MS (spec `frontend-angular`, tarefa 8).
+- Estrutura da SPA Angular, com o visual do frontend atual, o cabeçalho por perfil,
+  as mensagens, a home e o login dos três perfis (spec `frontend-angular`, tarefa 7).
+- Validadores dos formulários do Angular, que espelham as regras de cadastro dos MS
+  e nunca repetem o valor digitado (spec `frontend-angular`, tarefa 6).
+- Regras do frontend Angular para o índice de afinidade, a junção das competências
+  escolhidas e a contagem de candidatos por competência (spec `frontend-angular`,
+  tarefa 5).
+- Sessão no `sessionStorage` e guards de rota por perfil no Angular, com os
+  mesmos redirecionamentos do frontend atual (spec `frontend-angular`, tarefa 4).
+- Services de API do Angular para os MS Usuários, Competências, Vagas e Curtidas,
+  com candidatos anônimos e vagas sem a empresa já na saída do service
+  (spec `frontend-angular`, tarefa 3).
+- Cliente HTTP do Angular, que chama cada MS pela própria URL e traduz as falhas
+  para as mensagens do frontend atual (spec `frontend-angular`, tarefa 2).
+- Projeto Angular 21 em `frontend-angular/`, na porta 5173, com as configurações
+  Micronaut (padrão) e `spring` (spec `frontend-angular`, tarefa 1).
 - `Dockerfile` e `.dockerignore` em cada um dos cinco MS Micronaut: build com
   JDK 25 e imagem final só com o JRE 25, rodando sem privilégio (desafio Docker).
 - O `microsservicos/docker-compose.yml` sobe também o PostgreSQL (criado pelo
@@ -188,6 +220,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
   com o frontend (spec `microservico`, tarefa 7).
 
 ### Modificado
+- `AGENTS.md`, `README.md` e a spec passam a descrever o frontend Angular em
+  `frontend-angular/` (spec `frontend-angular`, tarefa 16).
 - O Kafka do compose ganhou um segundo listener, `kafka:29092`, para os
   containers; do host ele continua em `localhost:9092` (desafio Docker).
 - O compose passou a exigir `LINKETINDER_BANCO_SENHA` (no `microsservicos/.env`)

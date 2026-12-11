@@ -1,0 +1,26 @@
+:host {
+  display: block;
+  margin-bottom: 0.8rem;
+  padding: 0.8rem;
+  font-family: 'Inter', sans-serif;
+}
+
+.card-titulo {
+  display: block;
+  font-size: 1.05rem;
+}
+
+.card-afinidade {
+  display: inline-block;
+  margin: 0.4rem 0 0 0;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background-color: #0f766e;
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+p {
+  margin: 0.4rem 0 0 0;
+}

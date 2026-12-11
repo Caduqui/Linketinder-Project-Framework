@@ -1,0 +1,38 @@
+<section class="container">
+  <div class="cadastro_container">
+    <h3>Entrar como {{ tipo() }}</h3>
+
+    <form [formGroup]="form" (ngSubmit)="entrar()" novalidate>
+      <label for="login-email">E-mail</label>
+      <input
+        id="login-email"
+        type="email"
+        formControlName="email"
+        autocomplete="email"
+        [attr.aria-describedby]="'erro-login-email'"
+      />
+      <app-erro-de-campo [controle]="form.controls.email" campo="E-mail" id="erro-login-email" />
+
+      <label for="login-senha">Senha</label>
+      <input
+        id="login-senha"
+        type="password"
+        formControlName="senha"
+        autocomplete="current-password"
+        [attr.aria-describedby]="'erro-login-senha'"
+      />
+      <app-erro-de-campo [controle]="form.controls.senha" campo="Senha" id="erro-login-senha" />
+
+      <button type="submit" [disabled]="enviando()">Entrar</button>
+    </form>
+
+    @if (rotaDoCadastro(); as rota) {
+      <p class="alternar-acesso">Ainda não tem uma conta? <a [routerLink]="rota">Registre-se</a></p>
+    } @else {
+      <p class="alternar-acesso">O cadastro de recrutadores é realizado pela empresa.</p>
+    }
+    <p class="alternar-acesso">
+      <a routerLink="/">Voltar e escolher outro perfil</a>
+    </p>
+  </div>
+</section>

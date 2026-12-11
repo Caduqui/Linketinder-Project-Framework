@@ -1,0 +1,172 @@
+<div class="painel-recrutadores">
+  <section class="secao-recrutadores" aria-labelledby="titulo-cadastro-recrutador">
+    <h2 id="titulo-cadastro-recrutador">Cadastrar recrutador</h2>
+
+    <form class="form-recrutador" [formGroup]="form" (ngSubmit)="cadastrar()" novalidate>
+      <label for="recrutador-nome">Nome</label>
+      <input
+        id="recrutador-nome"
+        type="text"
+        formControlName="nome"
+        aria-describedby="erro-recrutador-nome"
+      />
+      <app-erro-de-campo [controle]="form.controls.nome" campo="Nome" id="erro-recrutador-nome" />
+
+      <label for="recrutador-area">Área</label>
+      <select id="recrutador-area" formControlName="area" aria-describedby="erro-recrutador-area">
+        <option value="" disabled>Selecione uma área</option>
+        @for (area of areas; track area) {
+          <option [value]="area">{{ area }}</option>
+        }
+      </select>
+      <app-erro-de-campo [controle]="form.controls.area" campo="Área" id="erro-recrutador-area" />
+
+      <label for="recrutador-descricao">Descrição (opcional)</label>
+      <textarea
+        id="recrutador-descricao"
+        formControlName="descricao"
+        rows="3"
+        aria-describedby="erro-recrutador-descricao"
+      ></textarea>
+      <app-erro-de-campo
+        [controle]="form.controls.descricao"
+        campo="Descrição"
+        id="erro-recrutador-descricao"
+      />
+
+      <label for="recrutador-email">E-mail</label>
+      <input
+        id="recrutador-email"
+        type="email"
+        formControlName="email"
+        autocomplete="off"
+        aria-describedby="erro-recrutador-email"
+      />
+      <app-erro-de-campo
+        [controle]="form.controls.email"
+        campo="E-mail"
+        id="erro-recrutador-email"
+      />
+
+      <label for="recrutador-cpf">CPF</label>
+      <input
+        id="recrutador-cpf"
+        type="text"
+        formControlName="cpf"
+        placeholder="000.000.000-00"
+        aria-describedby="erro-recrutador-cpf"
+      />
+      <app-erro-de-campo [controle]="form.controls.cpf" campo="CPF" id="erro-recrutador-cpf" />
+
+      <label for="recrutador-data">Data de nascimento</label>
+      <input
+        id="recrutador-data"
+        type="date"
+        formControlName="dataNascimento"
+        aria-describedby="erro-recrutador-data"
+      />
+      <app-erro-de-campo
+        [controle]="form.controls.dataNascimento"
+        campo="Data de nascimento"
+        id="erro-recrutador-data"
+      />
+
+      <label for="recrutador-senha">Senha</label>
+      <input
+        id="recrutador-senha"
+        type="password"
+        formControlName="senha"
+        autocomplete="new-password"
+        aria-describedby="erro-recrutador-senha"
+      />
+      <app-erro-de-campo
+        [controle]="form.controls.senha"
+        campo="Senha"
+        id="erro-recrutador-senha"
+      />
+
+      <button type="submit" [disabled]="ocupado()">Cadastrar recrutador</button>
+    </form>
+  </section>
+
+  <section class="secao-recrutadores" aria-labelledby="titulo-contagem">
+    <h2 id="titulo-contagem">Contagem por área</h2>
+    <ul class="contagem-areas">
+      @for (item of contagemPorArea(); track item.area) {
+        <li>{{ item.area }}: {{ item.quantidade }}</li>
+      }
+    </ul>
+  </section>
+
+  <section class="secao-recrutadores" aria-labelledby="titulo-lista-recrutadores">
+    <h2 id="titulo-lista-recrutadores">Recrutadores</h2>
+
+    @if (recrutadores(); as recrutadores) {
+      <ul class="lista-recrutadores">
+        @for (dados of recrutadores; track dados.recrutador.id) {
+          <li class="card card-recrutador">
+            <h3>{{ dados.recrutador.nome }}</h3>
+            <p><strong>Área:</strong> {{ dados.recrutador.area }}</p>
+            <p><strong>Descrição:</strong> {{ dados.recrutador.descricao || 'Não informado' }}</p>
+            <p><strong>E-mail:</strong> {{ dados.recrutador.email }}</p>
+
+            <h4>Vagas atribuídas</h4>
+            <ul class="vagas-recrutador">
+              @for (vaga of dados.vagas; track vaga.id) {
+                <li class="vaga-atribuida">
+                  {{ vaga.nome }} — {{ vaga.cidade }} - {{ vaga.estado }}
+                  <button
+                    type="button"
+                    [disabled]="ocupado()"
+                    (click)="remover(dados.recrutador.id, vaga.id)"
+                  >
+                    Remover
+                  </button>
+                </li>
+              } @empty {
+                <li>Nenhuma vaga atribuída.</li>
+              }
+            </ul>
+
+            @let disponiveis = vagasDisponiveis(dados);
+            <div class="atribuicao-vaga">
+              <select
+                [formControl]="controleDaVaga(dados.recrutador.id)"
+                [attr.aria-label]="'Selecionar vaga para ' + dados.recrutador.nome"
+              >
+                <option [ngValue]="null" disabled>
+                  {{ disponiveis.length > 0 ? 'Selecione uma vaga' : textoSemVagas() }}
+                </option>
+                @for (vaga of disponiveis; track vaga.id) {
+                  <option [ngValue]="vaga.id">{{ vaga.nome }}</option>
+                }
+              </select>
+              <button
+                type="button"
+                [disabled]="ocupado() || disponiveis.length === 0"
+                (click)="atribuir(dados.recrutador.id)"
+              >
+                Atribuir vaga
+              </button>
+            </div>
+
+            <button
+              type="button"
+              class="botao-excluir-recrutador"
+              [disabled]="ocupado()"
+              (click)="excluir(dados.recrutador)"
+            >
+              Excluir recrutador
+            </button>
+          </li>
+        } @empty {
+          <li class="card card-recrutador">Sua empresa ainda não cadastrou recrutadores.</li>
+        }
+      </ul>
+    } @else if (indisponivel()) {
+      <p class="aviso">Não foi possível carregar os recrutadores.</p>
+    } @else {
+      <p class="aviso">Carregando recrutadores…</p>
+    }
+  </section>
+</div>

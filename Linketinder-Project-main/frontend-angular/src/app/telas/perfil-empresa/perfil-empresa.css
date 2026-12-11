@@ -1,0 +1,45 @@
+.perfil-empresa {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 2rem;
+  padding: 0 1rem;
+}
+
+.coluna {
+  display: flex;
+  flex-direction: column;
+  width: 22rem;
+  max-width: 100%;
+}
+
+.coluna-grafico {
+  width: 32rem;
+}
+
+.coluna h2 {
+  width: auto;
+  margin: 1rem 0;
+  padding: 0.3rem;
+  color: #ffffff;
+}
+
+.coluna ul {
+  width: auto;
+  margin: 0;
+}
+
+.aviso,
+.aviso-vazio {
+  font-family: 'Inter', sans-serif;
+}
+
+.aviso-vazio {
+  padding: 0.8rem;
+}
+
+.aviso-vazio a {
+  color: #0f766e;
+  font-weight: 600;
+}

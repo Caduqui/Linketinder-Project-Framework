@@ -1,0 +1,42 @@
+<section class="container">
+  <div class="cadastro_container">
+    <h3>Suas competências</h3>
+
+    <form [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+      <fieldset class="catalogo" formGroupName="marcadas">
+        <legend>Marque as competências que você já possui:</legend>
+
+        @if (carregando()) {
+          <p class="aviso">Carregando competências…</p>
+        } @else if (catalogoIndisponivel()) {
+          <p class="aviso">
+            O catálogo não pôde ser carregado. Você ainda pode digitar as suas abaixo.
+          </p>
+        } @else {
+          <div class="lista-competencias">
+            @for (competencia of catalogo(); track competencia.id) {
+              <label class="opcao-competencia">
+                <input type="checkbox" [formControlName]="competencia.id.toString()" />
+                {{ competencia.nome }}
+              </label>
+            } @empty {
+              <p class="aviso">Ainda não há competências no catálogo. Digite as suas abaixo.</p>
+            }
+          </div>
+        }
+      </fieldset>
+
+      <label for="competencias-digitadas">
+        Não encontrou? Digite outras (separadas por vírgula):
+      </label>
+      <input
+        id="competencias-digitadas"
+        type="text"
+        formControlName="digitadas"
+        placeholder="Ex.: Groovy, Docker"
+      />
+
+      <button type="submit" [disabled]="enviando()">Salvar e ver vagas</button>
+    </form>
+  </div>
+</section>

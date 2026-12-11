@@ -1,0 +1,19 @@
+<header class="cabecalho">
+  <h1>Seja bem-vindo ao LinkeTinder</h1>
+
+  @if (sessao.usuario(); as usuario) {
+    <nav aria-label="Menu principal">
+      @for (item of itensDoMenu(); track item.rota) {
+        <a
+          class="item-menu"
+          [routerLink]="item.rota"
+          routerLinkActive="item-menu-ativo"
+          ariaCurrentWhenActive="page"
+          >{{ item.rotulo }}</a
+        >
+      }
+      <button type="button" (click)="sair()">Sair</button>
+    </nav>
+    <p class="usuario-logado">Logado como {{ usuario.nome }} ({{ usuario.tipo }})</p>
+  }
+</header>

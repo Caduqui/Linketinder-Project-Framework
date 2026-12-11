@@ -1,0 +1,20 @@
+<div class="painel-fila">
+  <h2>Vagas para você</h2>
+
+  @if (vagas(); as vagas) {
+    <p class="saudacao">
+      Suas competências: {{ competencias()?.join(', ') || 'nenhuma cadastrada' }}
+    </p>
+    <app-fila-de-cards
+      [itens]="vagas"
+      [montarCard]="montarCard"
+      [curtir]="curtir"
+      [mensagemDeMatch]="mensagemDeMatch"
+      mensagemFinal="Você já viu todas as vagas disponíveis. Volte mais tarde!"
+    />
+  } @else if (indisponivel()) {
+    <p class="saudacao">Não foi possível carregar as vagas.</p>
+  } @else {
+    <p class="saudacao">Carregando vagas…</p>
+  }
+</div>

@@ -1,0 +1,106 @@
+.fila {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.card-destaque {
+  width: 20rem;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: 16px;
+  background-color: #f0fdfa;
+  box-shadow: 0 6px 18px rgba(15, 118, 110, 0.25);
+  font-family: 'Inter', sans-serif;
+}
+
+.card-conteudo {
+  padding: 0.5rem 1rem 1rem 1rem;
+}
+
+.card-conteudo h3 {
+  margin: 0.8rem 0 0.2rem 0;
+}
+
+.card-afinidade {
+  display: inline-block;
+  margin: 0 0 0.6rem 0;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background-color: #0f766e;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.card-detalhes {
+  margin: 0;
+}
+
+.card-detalhes dt {
+  font-weight: 600;
+}
+
+.card-detalhes dd {
+  margin: 0 0 0.5rem 0;
+}
+
+.card-acoes {
+  display: flex;
+  gap: 2.5rem;
+}
+
+.botao-acao {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 4rem;
+  height: 4rem;
+  padding: 0;
+  border-radius: 50%;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+}
+
+.botao-acao:focus-visible {
+  outline: 2px solid #134e4a;
+  outline-offset: 3px;
+}
+
+.botao-acao img {
+  width: 60%;
+  height: 60%;
+}
+
+.botao-curtir {
+  background-color: #ffffff;
+}
+
+.botao-curtir:hover {
+  background-color: #be123c;
+}
+
+.botao-curtir img {
+  width: 100%;
+  height: 100%;
+  transform: scale(1.28);
+}
+
+.botao-passar {
+  background-color: #ffffff;
+}
+
+.botao-passar:hover {
+  background-color: #e2e8f0;
+}
+
+.botao-acao:disabled {
+  background-color: #e2e8f0;
+  opacity: 0.6;
+}
+
+.fila-vazia {
+  width: 20rem;
+  max-width: 100%;
+  text-align: center;
+  font-family: 'Inter', sans-serif;
+}

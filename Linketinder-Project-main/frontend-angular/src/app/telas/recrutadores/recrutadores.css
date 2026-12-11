@@ -1,0 +1,89 @@
+.painel-recrutadores {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 70rem;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+.secao-recrutadores {
+  padding: 1rem;
+  border-radius: 10px;
+  background-color: #f0fdfa;
+  font-family: 'Inter', sans-serif;
+}
+
+.secao-recrutadores h2 {
+  width: auto;
+  margin: 0 0 1rem 0;
+  padding: 0.5rem;
+  color: #ffffff;
+}
+
+.form-recrutador {
+  max-width: 35rem;
+  margin: 0 auto;
+}
+
+.form-recrutador select {
+  margin: 0;
+}
+
+.contagem-areas,
+.lista-recrutadores,
+.vagas-recrutador {
+  width: 100%;
+  margin: 0;
+}
+
+.contagem-areas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.5rem;
+}
+
+.lista-recrutadores {
+  display: grid;
+  gap: 1rem;
+}
+
+.card-recrutador {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem;
+  background-color: #ffffff;
+}
+
+.card-recrutador h3,
+.card-recrutador h4,
+.card-recrutador p {
+  margin: 0;
+}
+
+.vagas-recrutador {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.vaga-atribuida,
+.atribuicao-vaga {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.atribuicao-vaga select {
+  flex: 1;
+  min-width: 12rem;
+  margin: 0;
+}
+
+.botao-excluir-recrutador {
+  align-self: flex-start;
+}
+
+.aviso {
+  margin: 0;
+}
