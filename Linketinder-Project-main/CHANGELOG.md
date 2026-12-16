@@ -7,6 +7,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 ## [Não lançado]
 
 ### Documentado
+- Desafio Swagger: contrato OpenAPI 3 das APIs dos MS Usuários, Competências, Vagas e
+  Curtidas em `microsservicos/docs-api/openapi.yaml`, com a base de cada MS em `servers`,
+  os corpos, as validações e as respostas de erro de cada rota, e um `index.html` com o
+  Swagger UI. Registrado no `AGENTS.md` e no `README.md`.
 - Desafio Docker no `AGENTS.md` e no `README.md`: como subir a aplicação inteira
   pelo compose, as imagens, as portas e a rede entre os containers. A feature
   entrou sem spec em `docs/specs/`.
