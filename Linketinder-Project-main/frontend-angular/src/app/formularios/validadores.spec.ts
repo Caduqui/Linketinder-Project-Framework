@@ -7,9 +7,11 @@ import {
   formatoCnpj,
   formatoCpf,
   formatoEmail,
+  formatoLinkedin,
   formatoLugar,
   formatoNomeDeEmpresa,
   formatoNomeDePessoa,
+  formatoTelefone,
   formatoUf,
   obrigatorioAparado,
   tamanhoDaSenha,
@@ -100,6 +102,31 @@ describe('validadores', () => {
         ['Brasil1', 'São  Paulo', '.Rio', 'Rio!'],
       ],
       ['UF', formatoUf, 'uf', ['SP', 'sp', ' go ', 'DF', 'TO'], ['XX', 'S', 'SPA', 'S1', '12']],
+      [
+        'telefone',
+        formatoTelefone,
+        'telefone',
+        ['(11) 91234-5678', '11912345678', '(11) 3456-7890', '1134567890', '11 91234-5678'],
+        ['1234-5678', '+55 11 91234-5678', '(01) 91234-5678', '(11) 81234-5678', '(11) 9123-45678'],
+      ],
+      [
+        'LinkedIn',
+        formatoLinkedin,
+        'linkedin',
+        [
+          'linkedin.com/in/ana-silva',
+          'https://www.linkedin.com/in/ana-silva',
+          'https://www.linkedin.com/in/ana-silva/',
+          'http://linkedin.com/in/ana123',
+        ],
+        [
+          'linkedin.com/company/x',
+          'https://www.linkedin.com/in/ana?utm_source=x',
+          'https://exemplo.com/linkedin.com/in/ana',
+          'https://www.linkedin.com/in/ab',
+          'https://www.linkedin.com/in/ana_silva',
+        ],
+      ],
     ];
 
     casos.forEach(([nome, validador, chave, validos, invalidos]) => {

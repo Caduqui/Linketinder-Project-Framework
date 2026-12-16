@@ -20,6 +20,7 @@ import {
 } from '../../formularios/validadores';
 import { BuscaDeEnderecoPorCep } from '../../formularios/busca-de-endereco-por-cep';
 import { campoDeTexto } from '../../formularios/campos';
+import { grupoDeContato } from '../../formularios/contato';
 import { grupoDeEndereco } from '../../formularios/endereco';
 import { lerValoresAparados } from '../../formularios/valores-do-formulario';
 import { SessaoService } from '../../sessao/sessao.service';
@@ -58,6 +59,7 @@ export class CadastroCandidato {
   });
 
   protected readonly endereco = grupoDeEndereco();
+  protected readonly contato = grupoDeContato();
 
   constructor() {
     this.buscaDeEndereco.ligar(this.form.controls.cep, this.form.controls.pais, this.endereco);
@@ -68,8 +70,9 @@ export class CadastroCandidato {
       return;
     }
 
-    if (this.form.invalid) {
+    if (this.form.invalid || this.contato.invalid) {
       this.form.markAllAsTouched();
+      this.contato.markAllAsTouched();
       return;
     }
 

@@ -25,6 +25,15 @@ const MENSAGENS: readonly [string, GeradorDeMensagem][] = [
       `O campo ${campo} deve ter 14 dígitos, só os dígitos ou no formato 00.000.000/0000-00.`,
   ],
   ['cep', (campo) => `O campo ${campo} deve ter 8 dígitos, só os dígitos ou no formato 00000-000.`],
+  [
+    'telefone',
+    (campo) => `O campo ${campo} deve ter DDD e número, como (11) 91234-5678 ou (11) 3456-7890.`,
+  ],
+  [
+    'linkedin',
+    (campo) =>
+      `O campo ${campo} deve ser o endereço de um perfil, como https://www.linkedin.com/in/seu-perfil.`,
+  ],
   ['dataInexistente', (campo) => `O campo ${campo} deve ser uma data existente.`],
   ['dataFutura', (campo) => `O campo ${campo} não pode ser uma data futura.`],
   ['tamanhoDaSenha', (campo) => `O campo ${campo} deve ter de 6 a 50 caracteres.`],

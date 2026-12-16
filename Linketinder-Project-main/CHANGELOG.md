@@ -34,6 +34,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 - Sincronização da documentação do microsserviço com o estado atual do código e do repositório, incluindo `AGENTS.md`, `docs/specs/microservico/spec.md` e `docs/specs/microservico/plano.md` (revisão de 2026-10-13).
 
 ### Adicionado
+- Telefone e LinkedIn opcionais no cadastro do candidato do Angular, validados por regex
+  (`formatoTelefone`, `formatoLinkedin`) num grupo separado do formulário enviado
+  (`formularios/contato.ts`): bloqueiam o envio quando inválidos e não vão ao MS
+  Usuários nem ao `sessionStorage` (spec `validacao-com-regex`, tarefa 4).
 - Validadores por regex de nome de pessoa, nome de empresa, país e cidade e UF (uma das
   27 siglas) no Angular, com as mensagens de erro, e e-mail mais rígido em todos os
   formulários que o usam (cadastros, recrutadores e login). A UF da vaga já usa o

@@ -93,7 +93,7 @@ Os testes cobrem as regex, os validadores, as mensagens e o grupo de contato, se
 - **Validação:** `npm test -- --watch=false` e `npm run build` passam. No navegador, CA-06 (valores recusados bloqueiam, vazios e válidos cadastram) e CA-07: no DevTools, o corpo do `POST /candidatos` não tem `telefone` nem `linkedin`, e o `sessionStorage` (`usuariologado`) tem só `tipo`, `id` e `nome`.
 - **Anonimato:** CA-10. Depois do cadastro, entrar como empresa e abrir o perfil da empresa e a fila de candidatos de uma vaga: o candidato aparece só como `Candidato {id}`, formação, descrição e competências. Telefone e LinkedIn não estão em nenhuma resposta, porque não foram enviados.
 - **CHANGELOG:** Adicionado — telefone e LinkedIn opcionais no cadastro do candidato do Angular, validados por regex e mantidos só na tela, sem ir ao MS Usuários nem ao `sessionStorage` (spec `validacao-com-regex`, tarefa 4).
-- **Situação:** pendente.
+- **Situação:** implementada, aguardando conferência do autor. CA-06 e o corpo do CA-07 conferidos no navegador em 2026-12-15 pelo agente, sem os MS no ar: a requisição interceptada levou só os 10 campos de antes. Falta conferir com os MS no ar o `sessionStorage` depois do cadastro e o CA-10.
 
 ### 5. Competências como tags: formato por item
 

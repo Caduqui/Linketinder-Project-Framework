@@ -71,6 +71,16 @@ describe('mensagemDeErro', () => {
         { semCompetencia: true },
         'Informe ao menos uma competência no campo Competências.',
       ],
+      [
+        'Telefone',
+        { telefone: true },
+        'O campo Telefone deve ter DDD e número, como (11) 91234-5678 ou (11) 3456-7890.',
+      ],
+      [
+        'LinkedIn',
+        { linkedin: true },
+        'O campo LinkedIn deve ser o endereço de um perfil, como https://www.linkedin.com/in/seu-perfil.',
+      ],
       ['Área', { desconhecido: true }, 'O campo Área é inválido.'],
     ];
 

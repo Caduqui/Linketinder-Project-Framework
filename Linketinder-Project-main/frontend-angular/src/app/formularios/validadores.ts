@@ -13,6 +13,8 @@ const FORMATO_NOME_DE_EMPRESA = /^[\p{L}\d][\p{L}\d &.,-]*$/u;
 const FORMATO_LUGAR = /^\p{L}+\.?(?:[ '-]\p{L}+\.?)*$/u;
 const FORMATO_UF =
   /^(?:AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO)$/i;
+const FORMATO_TELEFONE = /^(?:\([1-9]{2}\) ?|[1-9]{2} ?)(?:9\d{4}|[2-5]\d{3})-?\d{4}$/;
+const FORMATO_LINKEDIN = /^(?:https?:\/\/)?(?:www\.)?linkedin\.com\/in\/[A-Za-z0-9-]{3,100}\/?$/;
 const FORMATO_CPF = /^(?:\d{11}|\d{3}\.\d{3}\.\d{3}-\d{2})$/;
 const FORMATO_CNPJ = /^(?:\d{14}|\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2})$/;
 export const FORMATO_CEP = /^(?:\d{8}|\d{5}-\d{3})$/;
@@ -38,6 +40,8 @@ export const formatoNomeDePessoa = validadorDeFormato(FORMATO_NOME_DE_PESSOA, 'n
 export const formatoNomeDeEmpresa = validadorDeFormato(FORMATO_NOME_DE_EMPRESA, 'nomeDeEmpresa');
 export const formatoLugar = validadorDeFormato(FORMATO_LUGAR, 'lugar');
 export const formatoUf = validadorDeFormato(FORMATO_UF, 'uf');
+export const formatoTelefone = validadorDeFormato(FORMATO_TELEFONE, 'telefone');
+export const formatoLinkedin = validadorDeFormato(FORMATO_LINKEDIN, 'linkedin');
 
 export function dataExistenteNaoFutura(hoje: () => Date = () => new Date()): ValidatorFn {
   return (controle) => {
