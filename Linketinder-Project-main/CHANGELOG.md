@@ -7,6 +7,13 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 ## [Não lançado]
 
 ### Documentado
+- `AGENTS.md` e `README.md` deixam de descrever o `frontend/` em TypeScript + Vite,
+  removido depois do desafio CEP: como executar, testar, Docker, convenções e
+  restrições passam a citar só o `frontend-angular/`, e as seções antigas ficam como
+  histórico. As referências à spec do CEP, que nunca foi commitada, passam a apontar
+  para o `AGENTS.md` e o `CHANGELOG.md`, e a divergência da skill `feature-com-spec`
+  (que ainda cita `npx tsc --noEmit` em `frontend/`) fica registrada no `AGENTS.md`
+  (spec `validacao-com-regex`, tarefa 1).
 - Desafio Swagger: contrato OpenAPI 3 das APIs dos MS Usuários, Competências, Vagas e
   Curtidas em `microsservicos/docs-api/openapi.yaml`, com a base de cada MS em `servers`,
   os corpos, as validações e as respostas de erro de cada rota, e um `index.html` com o

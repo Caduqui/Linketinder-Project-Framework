@@ -2,7 +2,7 @@ autor: Guilherme Lima Conte
 
 **Como executar:**
 
-O backend são cinco microsserviços Micronaut, em `microsservicos/`, e o site fica em `frontend/` (TypeScript + Vite) ou, na versão Angular, em `frontend-angular/` (seção [Frontend em Angular](#frontend-em-angular), no fim deste arquivo). Nos cadastros do Angular, o endereço é preenchido a partir do CEP pela API do ViaCEP (seção [Endereço pelo CEP com o ViaCEP](#endereço-pelo-cep-com-o-viacep)). O jeito mais simples de subir o backend é pelo Docker, na seção [Execução com Docker](#execução-com-docker), no fim deste arquivo; sem Docker, o passo a passo está em [Backend em microsserviços Micronaut](#backend-em-microsserviços-micronaut).
+O backend são cinco microsserviços Micronaut, em `microsservicos/`, e o site fica em `frontend-angular/`, em Angular (seção [Frontend em Angular](#frontend-em-angular), no fim deste arquivo). O primeiro site, em TypeScript + Vite na pasta `frontend/`, foi removido depois do desafio CEP; as seções mais antigas deste arquivo ainda o citam como histórico. Nos cadastros do Angular, o endereço é preenchido a partir do CEP pela API do ViaCEP (seção [Endereço pelo CEP com o ViaCEP](#endereço-pelo-cep-com-o-viacep)). O jeito mais simples de subir o backend é pelo Docker, na seção [Execução com Docker](#execução-com-docker), no fim deste arquivo; sem Docker, o passo a passo está em [Backend em microsserviços Micronaut](#backend-em-microsserviços-micronaut).
 
 As seções a seguir contam a evolução do projeto, mas o CLI e a API de servlets que várias delas descrevem foram substituídos pelos microsserviços.
 
@@ -186,15 +186,7 @@ A configuração vem de variáveis de ambiente, com os mesmos nomes nos quatro:
 
 A senha do banco não tem valor padrão de propósito: ela não fica escrita no código nem em nenhum arquivo do repositório.
 
-O site fica em `frontend/`:
-
-```bash
-cd frontend
-npm install
-npm run dev        # http://localhost:5173
-```
-
-O frontend chama cada microsserviço pela URL base dele, com padrão nas portas `8081` a `8084`. Para trocar, crie um `frontend/.env` (que não vai para o repositório) com `VITE_URL_USUARIOS`, `VITE_URL_COMPETENCIAS`, `VITE_URL_VAGAS` ou `VITE_URL_CURTIDAS`. Com um microsserviço parado, só as telas que dependem dele mostram "Não foi possível conectar ao servidor".
+O site fica em `frontend-angular/` (como subir em [Frontend em Angular](#frontend-em-angular)). Ele chama cada microsserviço pela URL base dele, nas portas `8081` a `8084`, definidas em `src/environments/environment.ts`. Com um microsserviço parado, só as telas que dependem dele mostram "Não foi possível conectar ao serviço de ...".
 
 ## Contrato
 
@@ -310,7 +302,7 @@ cd microsservicos/ms-usuarios
 
 Cada microsserviço tem a própria suíte em Spock, que não precisa de banco: as regras são testadas com repositórios simulados, e as rotas sobem o servidor Micronaut em uma porta livre, com os DAOs trocados por mocks. São 331 testes no total: 176 no MS Usuários, 69 no MS Competências, 41 no MS Vagas e 45 no MS Curtidas. A gravação no PostgreSQL foi conferida manualmente.
 
-No frontend, a checagem de tipos é `npx tsc --noEmit`.
+No frontend, os testes e a checagem de tipos são `npm test -- --watch=false` e `npm run build`, em `frontend-angular/`.
 
 # Backend em microsserviços com Spring
 
@@ -351,7 +343,7 @@ Decisões da arquitetura:
    $env:LINKETINDER_BANCO_SENHA = "<sua-senha>"; .\gradlew.bat bootRun
    ```
 
-3. Suba o frontend no modo Spring (`cd frontend`, `npm install`, `npm run dev:spring`) e abra `http://localhost:5173`.
+3. Suba o frontend no modo Spring (`cd frontend-angular`, `npm run start:spring`) e abra `http://localhost:5173`.
 
 A configuração vem de variáveis de ambiente:
 
@@ -365,7 +357,7 @@ A configuração vem de variáveis de ambiente:
 | `LINKETINDER_SPRING_NUCLEO_URL`, `LINKETINDER_SPRING_COMPETENCIAS_URL` | `http://localhost:8086` e `http://localhost:8087` | Endereço que um MS usa para chamar o outro |
 | `LINKETINDER_FRONTEND_ORIGEM` | `http://localhost:5173` | Única origem liberada pelo CORS |
 
-No frontend, o modo `spring` usa as portas 8086 e 8087, trocáveis por `VITE_SPRING_NUCLEO_URL` e `VITE_SPRING_COMPETENCIAS_URL`. O `npm run dev` continua apontando para os MS Micronaut.
+No frontend, o modo `spring` usa as portas 8086 e 8087, definidas em `src/environments/environment.spring.ts`. O `npm start` continua apontando para os MS Micronaut.
 
 ## Rotas
 
@@ -477,7 +469,7 @@ Desafio Docker: os cinco microsserviços Micronaut e as dependências deles roda
 
 ```
                  host (127.0.0.1)                     rede do compose
-frontend (Vite, 5173) --HTTP--> 8081 ---> ms-usuarios     --+
+frontend (5173) -------HTTP--> 8081 ---> ms-usuarios     --+
                                 8082 ---> ms-competencias --+
                                 8083 ---> ms-vagas -------- +--> postgres:5432  (host 5433)
                                 8084 ---> ms-curtidas ------+
@@ -498,7 +490,7 @@ frontend (Vite, 5173) --HTTP--> 8081 ---> ms-usuarios     --+
 | `kafka` | `apache/kafka:4.2.0` | `9092` | `9092` (host) e `29092` (containers) |
 | `mailpit` | `axllent/mailpit:v1.28.0` | `1025` e `8025` | `1025` e `8025` |
 
-Todas as portas só aceitam conexões da própria máquina. O frontend não mudou: os microsserviços continuam nas portas que o `http.ts` já usa.
+Todas as portas só aceitam conexões da própria máquina. O frontend não mudou: os microsserviços continuam nas portas que ele já usa.
 
 ## Recursos utilizados
 
@@ -525,7 +517,7 @@ Todas as portas só aceitam conexões da própria máquina. O frontend não mudo
    A primeira construção baixa o Gradle e as dependências e leva alguns minutos.
 
    O `.env` aceita também `LINKETINDER_FUSO_HORARIO` (padrão `America/Sao_Paulo`), o fuso em que o MS Vagas gera a data e hora mostrada no e-mail de vaga nova, e `LINKETINDER_FRONTEND_ORIGEM` e `LINKETINDER_EMAIL_REMETENTE`, com os mesmos padrões de fora do Docker.
-4. Suba o frontend como sempre (`npm run dev` em `frontend/`) e abra `http://localhost:5173`. Os e-mails de vaga nova aparecem em `http://localhost:8025`.
+4. Suba o frontend como sempre (`npm start` em `frontend-angular/`) e abra `http://localhost:5173`. Os e-mails de vaga nova aparecem em `http://localhost:8025`.
 
 Outros comandos úteis:
 
@@ -545,7 +537,7 @@ Os testes de cada microsserviço continuam rodando pelo Gradle e pelo Jenkins, s
 
 # Frontend em Angular
 
-Desafio Angular: o site refeito em **Angular 21**, na pasta `frontend-angular/`, ao lado do `frontend/`, que continua funcionando como antes. Ele chama os mesmos microsserviços, com o mesmo contrato, e faz tudo o que o `frontend/` faz, mais dois perfis novos:
+Desafio Angular: o site refeito em **Angular 21**, na pasta `frontend-angular/`, ao lado do `frontend/`, que continuou funcionando até ser removido, depois do desafio CEP. Ele chama os mesmos microsserviços, com o mesmo contrato, e faz tudo o que o `frontend/` faz, mais dois perfis novos:
 
 - **Perfil do candidato:** os dados do candidato e a lista de todas as vagas, com o índice de afinidade e sem a empresa. A fila de curtir/passar continua numa tela própria.
 - **Perfil da empresa:** as vagas da empresa, a lista anônima de todos os candidatos (só `Candidato <id>`, formação, descrição e competências) e o gráfico de candidatos por competência. A fila de candidatos de cada vaga abre a partir da vaga.
@@ -568,14 +560,14 @@ Até o match, cada lado continua vendo só o que o Princípio do Anonimato permi
 
 Quem abre uma rota de outro perfil volta para a própria página inicial, e quem não está logado vai para o login do perfil da rota.
 
-Nos cadastros de candidato e de empresa, o Angular busca o endereço pelo CEP; o `frontend/` não tem essa busca (ver [Endereço pelo CEP com o ViaCEP](#endereço-pelo-cep-com-o-viacep)).
+Nos cadastros de candidato e de empresa, o Angular busca o endereço pelo CEP (ver [Endereço pelo CEP com o ViaCEP](#endereço-pelo-cep-com-o-viacep)).
 
 ## Recursos utilizados
 
 - Angular 21 com componentes standalone, signals, formulários reativos, Router e `HttpClient`.
 - Chart.js, instalado pelo npm, para o gráfico do perfil da empresa.
 - Vitest, pelo `ng test`, para os testes unitários.
-- O estilo do `frontend/style.css`, portado como estilo global.
+- O estilo do antigo `frontend/style.css`, portado como estilo global.
 
 ## Como executar
 
@@ -594,7 +586,7 @@ Nos cadastros de candidato e de empresa, o Angular busca o endereço pelo CEP; o
    npm run start:spring       # fala com os microsserviços Spring (8086 e 8087)
    ```
 
-O `frontend/` e o `frontend-angular/` usam a mesma porta 5173, a única liberada no CORS dos microsserviços: rode um de cada vez. As URLs dos microsserviços ficam em `src/environments/environment.ts` e `environment.spring.ts`. No modo Spring, as telas de competências ainda não funcionam, pela mesma pendência de rotas do `frontend/` (ver [Backend em microsserviços com Spring](#backend-em-microsserviços-com-spring)).
+O `frontend-angular/` usa a porta 5173, a única liberada no CORS dos microsserviços. As URLs dos microsserviços ficam em `src/environments/environment.ts` e `environment.spring.ts`. No modo Spring, as telas de competências ainda não funcionam, pela pendência de rotas de competências (ver [Backend em microsserviços com Spring](#backend-em-microsserviços-com-spring)).
 
 ## Testes
 
@@ -629,7 +621,7 @@ Abra `http://localhost:8090`. Outra opção é colar o conteúdo do `openapi.yam
 
 # Endereço pelo CEP com o ViaCEP
 
-Desafio CEP: nos cadastros de candidato e de empresa do **Angular** (`frontend-angular/`), o endereço é preenchido sozinho a partir do CEP, pela API REST pública do [ViaCEP](https://viacep.com.br/). Tudo acontece no navegador: nenhum microsserviço, rota ou tabela mudou. A spec e o plano estão em `docs/specs/endereco-por-cep/`.
+Desafio CEP: nos cadastros de candidato e de empresa do **Angular** (`frontend-angular/`), o endereço é preenchido sozinho a partir do CEP, pela API REST pública do [ViaCEP](https://viacep.com.br/). Tudo acontece no navegador: nenhum microsserviço, rota ou tabela mudou. A feature não tem spec commitada: as regras estão no `AGENTS.md` (seção "Endereço pelo CEP") e as tarefas no `CHANGELOG.md`.
 
 Como funciona:
 
