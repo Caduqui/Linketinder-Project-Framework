@@ -45,7 +45,22 @@ describe('mensagemDeErro', () => {
         { tamanhoDaSenha: { minimo: 6, maximo: 50 } },
         'O campo Senha deve ter de 6 a 50 caracteres.',
       ],
-      ['Estado', { duasLetras: true }, 'O campo Estado deve ter exatamente 2 letras, como SP.'],
+      ['Estado', { uf: true }, 'O campo Estado deve ser a sigla de um estado brasileiro, como SP.'],
+      [
+        'Nome',
+        { nomeDePessoa: true },
+        'O campo Nome deve ter só letras, separadas por um espaço, hífen ou apóstrofo.',
+      ],
+      [
+        'Nome',
+        { nomeDeEmpresa: true },
+        'O campo Nome deve começar com letra ou número e ter só letras, números, espaços e os sinais & . , -',
+      ],
+      [
+        'Cidade',
+        { lugar: true },
+        "O campo Cidade deve ter só letras, separadas por um espaço, hífen ou apóstrofo, como Santa Bárbara d'Oeste.",
+      ],
       [
         'Competências',
         { competenciaLonga: { maximo: 50 } },

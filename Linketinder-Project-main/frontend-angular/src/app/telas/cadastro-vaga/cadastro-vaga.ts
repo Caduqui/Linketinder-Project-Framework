@@ -9,7 +9,7 @@ import { MensagemService } from '../../compartilhado/mensagem/mensagem.service';
 import { campoDeTexto } from '../../formularios/campos';
 import {
   competenciasAte50,
-  exatamenteDuasLetras,
+  formatoUf,
   obrigatorioAparado,
   tamanhoMaximoAparado,
 } from '../../formularios/validadores';
@@ -39,7 +39,7 @@ export class CadastroVaga {
   protected readonly form = new FormGroup({
     nome: campoDeTexto(obrigatorioAparado, tamanhoMaximoAparado(100)),
     descricao: campoDeTexto(obrigatorioAparado, tamanhoMaximoAparado(500)),
-    estado: campoDeTexto(obrigatorioAparado, exatamenteDuasLetras),
+    estado: campoDeTexto(obrigatorioAparado, formatoUf),
     cidade: campoDeTexto(obrigatorioAparado, tamanhoMaximoAparado(100)),
     competencias: campoDeTexto(obrigatorioAparado, competenciasAte50),
   });

@@ -3,11 +3,14 @@ import { FormControl, ValidatorFn } from '@angular/forms';
 import {
   competenciasAte50,
   dataExistenteNaoFutura,
-  exatamenteDuasLetras,
   formatoCep,
   formatoCnpj,
   formatoCpf,
   formatoEmail,
+  formatoLugar,
+  formatoNomeDeEmpresa,
+  formatoNomeDePessoa,
+  formatoUf,
   obrigatorioAparado,
   tamanhoDaSenha,
   tamanhoMaximoAparado,
@@ -64,9 +67,39 @@ describe('validadores', () => {
         'e-mail',
         formatoEmail,
         'email',
-        ['nome@example.com', 'a.b@sub.example.com'],
-        ['nome.example.com', 'nome@example', 'no me@example.com', 'a@b@c.com'],
+        ['nome@example.com', 'a.b@sub.example.com', 'ana.silva+vagas@example.com.br'],
+        [
+          'nome.example.com',
+          'nome@example',
+          'no me@example.com',
+          'a@b@c.com',
+          'a!#@x.com',
+          'ana@.com',
+          'a@b.c',
+        ],
       ],
+      [
+        'nome de pessoa',
+        formatoNomeDePessoa,
+        'nomeDePessoa',
+        ['Ana', 'José Carlos', 'Ana-Clara', "D'Ávila", 'Conceição', '  Ícaro  '],
+        ['Ana2', 'Ana  Clara', '-Ana', 'Ana-', 'Ana_Clara', 'Ana!'],
+      ],
+      [
+        'nome de empresa',
+        formatoNomeDeEmpresa,
+        'nomeDeEmpresa',
+        ['NovaSolucoes', 'Silva & Filhos Ltda.', '3M', 'Ação, Comércio-Serviços'],
+        ['@Empresa', 'Empresa!', '-Empresa', 'Empresa_X'],
+      ],
+      [
+        'país ou cidade',
+        formatoLugar,
+        'lugar',
+        ['Brasil', 'Estados Unidos', "Santa Bárbara d'Oeste", 'Sta. Rita', 'Embu-Guaçu'],
+        ['Brasil1', 'São  Paulo', '.Rio', 'Rio!'],
+      ],
+      ['UF', formatoUf, 'uf', ['SP', 'sp', ' go ', 'DF', 'TO'], ['XX', 'S', 'SPA', 'S1', '12']],
     ];
 
     casos.forEach(([nome, validador, chave, validos, invalidos]) => {
@@ -125,19 +158,6 @@ describe('validadores', () => {
 
     it('deixa o vazio para o obrigatório', () => {
       expect(validar(tamanhoDaSenha, '')).toBeNull();
-    });
-  });
-
-  describe('exatamenteDuasLetras', () => {
-    it('aceita duas letras, em qualquer caixa', () => {
-      expect(validar(exatamenteDuasLetras, 'SP')).toBeNull();
-      expect(validar(exatamenteDuasLetras, ' go ')).toBeNull();
-    });
-
-    it('recusa outro tamanho ou número', () => {
-      ['S', 'SPA', 'S1', '12'].forEach((valor) =>
-        expect(validar(exatamenteDuasLetras, valor)).toEqual({ duasLetras: true }),
-      );
     });
   });
 

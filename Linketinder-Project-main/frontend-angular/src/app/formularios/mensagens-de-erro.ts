@@ -10,7 +10,8 @@ type GeradorDeMensagem = (campo: string, detalhe: unknown) => string;
 const MENSAGENS: readonly [string, GeradorDeMensagem][] = [
   ['obrigatorio', (campo) => `O campo ${campo} é obrigatório.`],
   ['required', (campo) => `O campo ${campo} é obrigatório.`],
-  ['tamanhoMaximo',
+  [
+    'tamanhoMaximo',
     (campo, detalhe) => `O campo ${campo} deve ter no máximo ${maximoDe(detalhe)} caracteres.`,
   ],
   ['email', (campo) => `O campo ${campo} deve ser um e-mail válido, como nome@example.com.`],
@@ -27,7 +28,21 @@ const MENSAGENS: readonly [string, GeradorDeMensagem][] = [
   ['dataInexistente', (campo) => `O campo ${campo} deve ser uma data existente.`],
   ['dataFutura', (campo) => `O campo ${campo} não pode ser uma data futura.`],
   ['tamanhoDaSenha', (campo) => `O campo ${campo} deve ter de 6 a 50 caracteres.`],
-  ['duasLetras', (campo) => `O campo ${campo} deve ter exatamente 2 letras, como SP.`],
+  ['uf', (campo) => `O campo ${campo} deve ser a sigla de um estado brasileiro, como SP.`],
+  [
+    'nomeDePessoa',
+    (campo) => `O campo ${campo} deve ter só letras, separadas por um espaço, hífen ou apóstrofo.`,
+  ],
+  [
+    'nomeDeEmpresa',
+    (campo) =>
+      `O campo ${campo} deve começar com letra ou número e ter só letras, números, espaços e os sinais & . , -`,
+  ],
+  [
+    'lugar',
+    (campo) =>
+      `O campo ${campo} deve ter só letras, separadas por um espaço, hífen ou apóstrofo, como Santa Bárbara d'Oeste.`,
+  ],
   ['semCompetencia', (campo) => `Informe ao menos uma competência no campo ${campo}.`],
   [
     'competenciaLonga',
