@@ -1,6 +1,6 @@
 # Spec: validacao-com-regex
 
-Branch: `feature/regex` · Escopo: frontend (`frontend-angular/`) e documentação · Situação: aprovada pelo autor em 2026-12-15; o plano e a situação de cada tarefa estão em `plano.md`
+Branch: `feature/regex` · Escopo: frontend (`frontend-angular/`) e documentação · Situação: implementada (aprovada pelo autor em 2026-12-15 e implementada no mesmo dia; o plano e a situação de cada tarefa estão em `plano.md`). Falta a conferência com os MS no ar listada no plano
 
 ## 1. Contexto e objetivo
 

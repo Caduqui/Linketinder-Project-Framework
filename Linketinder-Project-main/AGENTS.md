@@ -26,6 +26,8 @@ Depois veio o **desafio Swagger**, no branch `feature/swagger`: a documentação
 
 Depois veio o **desafio CEP**, na feature `endereco-por-cep`, no branch `feature/cep`: os cadastros de candidato e de empresa do **Angular** consultam o [ViaCEP](https://viacep.com.br/) pelo navegador e preenchem endereço, bairro, cidade e estado a partir do CEP (ver [Endereço pelo CEP](#endereço-pelo-cep-frontend-angular-viacep)). Os campos de endereço só aparecem na tela e não são salvos: nenhum MS, schema, contrato ou `openapi.yaml` mudou. A feature não tem spec commitada: as regras estão na seção [Endereço pelo CEP](#endereço-pelo-cep-frontend-angular-viacep) e as tarefas no `CHANGELOG.md`. Ao fim dela, o `frontend/` em TypeScript + Vite foi removido do repositório.
 
+Depois veio o **desafio Regex**, na feature `validacao-com-regex` (spec e plano em `docs/specs/validacao-com-regex/`), no branch `feature/regex`: todos os formulários do **Angular** validam os dados com expressões regulares, centralizadas em `formularios/validadores.ts`, e avisam o erro abaixo do campo (ver [Validação dos formulários](#validação-dos-formulários-frontend-angular-regex)). O cadastro do candidato ganhou telefone e LinkedIn opcionais, que só aparecem na tela e não são salvos, e as "tags pré-padronizadas" do desafio são as competências. Nenhum MS, schema, contrato ou `openapi.yaml` mudou.
+
 Qualquer mudança nova deve ser refletida aqui, na spec da feature (quando houver) e no `CHANGELOG.md` antes de fechar a tarefa.
 
 ## Visão geral
@@ -135,7 +137,8 @@ frontend-angular/
                      CepApi (ViaCEP) e conversoes.ts
       sessao/        SessaoService (sessionStorage), guards.ts e paginas-iniciais.ts
       regras/        afinidade, competências escolhidas, contagem do gráfico e cep (digitosDoCep)
-      formularios/   validadores, mensagens de erro, leitura com os campos aparados, campoDeTexto, grupoDeEndereco
+      formularios/   validadores (todas as regex FORMATO_*), mensagens de erro, leitura com os campos aparados,
+                     campoDeTexto, grupoDeEndereco, grupoDeContato (telefone e LinkedIn, só na tela)
                      e BuscaDeEnderecoPorCep (service com escopo de componente)
       compartilhado/ cabecalho, mensagem, erro-de-campo, card, fila-de-cards, grafico-competencias e campos-de-endereco
       telas/         home, login, cadastro-candidato, cadastro-empresa, competencias, perfil-candidato,
@@ -272,6 +275,30 @@ Feature `endereco-por-cep`, sem spec commitada. Vale só nos cadastros de candid
 - Durante a busca, a tela mostra `Buscando endereço...` e o botão de envio fica desabilitado.
 - O CEP `69921-000` do enunciado do desafio não existe no ViaCEP (conferido em 2026-12-15); por decisão do autor ele bloqueia o envio como qualquer CEP inexistente. O `75390-596` serve de exemplo nos dois cadastros.
 
+### Validação dos formulários (frontend Angular, regex)
+
+Spec `validacao-com-regex`. Vale em todos os formulários do `frontend-angular/`: cadastros de candidato e empresa, vaga, recrutador, login e competências. Os MS **não** repetem essas regras: um cliente que chama a API direto continua sujeito só às validações do backend descritas acima.
+
+- **Um lugar só:** toda regex é uma constante `FORMATO_*` em `formularios/validadores.ts`, com um validador por formato, e cada chave de erro tem a mensagem em `mensagens-de-erro.ts`. Nenhuma tela declara regex própria. O texto é aparado antes do teste (menos a senha), campo vazio só tem o erro de obrigatório, e a mensagem cita o campo e o formato e **nunca repete o valor digitado**.
+- **Formatos:**
+
+  | Validador | Onde | Aceita |
+  |---|---|---|
+  | `formatoNomeDePessoa` | nome e sobrenome do candidato, nome do recrutador | letras (inclusive acentuadas) em palavras separadas por **um** espaço, hífen ou apóstrofo: `Ana-Clara`, `D'Ávila` |
+  | `formatoNomeDeEmpresa` | nome da empresa | letras, dígitos, espaço e `& . , -`, começando por letra ou dígito: `Silva & Filhos Ltda.`, `3M` |
+  | `formatoEmail` | todos os e-mails, inclusive o login | `nome@dominio.tld`, com parte local de letras, dígitos e `. _ % + -` e domínio de topo com 2 ou mais letras |
+  | `formatoCpf`, `formatoCnpj`, `formatoCep` | cadastros | iguais ao backend: só os dígitos ou na pontuação padrão, sem dígito verificador |
+  | `formatoLugar` | país do candidato e da empresa, cidade da vaga | as palavras do nome de pessoa, com ponto de abreviação: `Santa Bárbara d'Oeste`, `Sta. Rita` |
+  | `formatoUf` | estado da vaga | uma das 27 siglas, em qualquer caixa; vai ao MS como digitada |
+  | `formatoTelefone` | telefone do candidato | DDD de 1 a 9 e celular (`9` + 8 dígitos) ou fixo (8 dígitos de 2 a 5), sem `+55`: `(11) 91234-5678`, `11912345678`, `(11) 3456-7890` |
+  | `formatoLinkedin` | LinkedIn do candidato | `linkedin.com/in/<3 a 100 letras, dígitos ou hífens>`, com `https://`, `www.` e barra final opcionais; sem parâmetros |
+  | `competenciasValidas` | competências digitadas (tela de competências e cadastro de vaga) | cada item da lista por vírgula com até 50 caracteres, só letras, dígitos, espaço e `+ # . / -` e ao menos uma letra ou dígito: `C++`, `UI/UX`, `.NET` |
+
+- **Sem formato:** descrição, formação, nome da vaga e senha têm só obrigatório e tamanho; a data mantém a regex `AAAA-MM-DD` e a conferência de data existente e não futura.
+- **Telefone e LinkedIn:** opcionais, no `grupoDeContato()`, um `FormGroup` separado do formulário enviado, como o endereço do CEP. Não vão ao MS Usuários, ao `sessionStorage` nem ao banco; se algum estiver preenchido e inválido, o envio é bloqueado.
+- **Tags:** as "tags pré-padronizadas" do desafio são as competências: as do candidato na tela de competências (o campo das digitadas não é obrigatório, as marcadas no catálogo não passam pela regex) e as da empresa nas competências de cada vaga.
+- O login usa a mesma regex de e-mail dos cadastros: uma conta antiga com e-mail fora do formato (criada pela API) não entra pelo site. Os e-mails da carga inicial passam (conferido em 2026-12-15).
+
 ### Outras regras
 
 - Índice de afinidade (só no frontend, `calcularAfinidade` em `regras/afinidade.ts`): competências em comum ÷ total de competências da vaga, em porcentagem arredondada, ignorando maiúsculas/minúsculas e espaços das pontas; vaga sem competências dá 0%.
@@ -306,6 +333,7 @@ Regras derivadas:
 7. O recrutador é interno à empresa: nenhuma saída, em nenhum momento, revela ao candidato que recrutadores existem ou qual deles o analisou. Curtida de recrutador vale como interesse da empresa, e é a empresa que aparece no match.
 8. O e-mail de vaga nova é uma saída para o candidato antes do match: traz só nome, descrição, competências e cidade/estado da vaga e a data e hora da publicação, nunca a empresa, o recrutador ou o endereço de outro candidato. A mensagem do tópico `vagas-criadas` também não leva nada da empresa, e os logs do MS Vagas e do MS E-mails só registram o `id` da vaga, contagens e tipos de falha.
 9. O CEP digitado nos cadastros do Angular vai ao ViaCEP, serviço externo, sozinho: só os 8 dígitos, por HTTPS, sem nome, e-mail, documento ou outro campo. O endereço devolvido só aparece no formulário de quem está se cadastrando e não é enviado a nenhum MS nem guardado.
+10. Telefone e LinkedIn do candidato só existem no formulário de cadastro dele: não são enviados a nenhum MS, não ficam no `sessionStorage` e não aparecem para empresa ou recrutador, antes ou depois do match.
 
 ### Pendências conhecidas (código ainda fora da regra)
 
@@ -432,7 +460,7 @@ cd microsservicos/ms-usuarios
 - Interface simulada por `Mock` não declara exceção checada: se o teste precisa lançar `SQLException` por um mock, o método da interface declara `throws SQLException` (como `CandidatoRepositorio.listarEmails()` no MS E-mails); senão o Spock a entrega embrulhada em `UndeclaredThrowableException`.
 - Cada MS Spring tem a própria suíte, que roda sem banco: `cd microsservicos-spring/nucleo` (ou `competencias`) e `./gradlew test`. Os services usam `Mock` dos repositórios do Spring Data e da interface do outro MS (`integracao/`); os controllers são chamados pelo MockMvc (`ClienteDeTeste`), com o `TratadorDeErros` da aplicação; os clientes HTTP são testados com o `MockRestServiceServer`. O `AplicacaoSpec` sobe a aplicação inteira no perfil `test`, com o Hibernate impedido de abrir conexão: mapeamento JPA ou consulta JPQL errada derruba o contexto. O SQL nativo (`ON CONFLICT` e o match) depende de conferência manual com o PostgreSQL.
 - **Divergência com a skill `feature-com-spec`:** ela ainda manda rodar `npx tsc --noEmit` em `frontend/`, pasta que não existe mais. Vale este documento: no frontend, rode `npm test -- --watch=false` e `npm run build` em `frontend-angular/`.
-- O `frontend-angular/` tem testes unitários (Vitest com jsdom, sem navegador nem backend): `cd frontend-angular` e `npm test -- --watch=false`. Cobrem o `ClienteApi` e os services de API (URL, método, corpo e tradução de erros, com `HttpTestingController`), as conversões (incluindo o `CandidatoAnonimo`), a sessão, os guards, as regras, os validadores, as mensagens de erro, o `MensagemService`, o `CepApi` (URL, CEP inexistente, falha e tempo limite) e o `BuscaDeEnderecoPorCep` (preenchimento, país, bloqueio do envio e descarte da consulta antiga, sem rede). Os componentes, o gráfico, a navegação real e o modo `spring` dependem de conferência manual no navegador, com os MS no ar. `npm run build` faz a checagem de tipos dos templates. Instale com o npm 11 (`npx -y npm@11 install`).
+- O `frontend-angular/` tem testes unitários (Vitest com jsdom, sem navegador nem backend): `cd frontend-angular` e `npm test -- --watch=false`. Cobrem o `ClienteApi` e os services de API (URL, método, corpo e tradução de erros, com `HttpTestingController`), as conversões (incluindo o `CandidatoAnonimo`), a sessão, os guards, as regras, os validadores, as mensagens de erro, o `MensagemService`, os formatos por regex (aceitos e recusados de cada validador), o `grupoDeContato`, o `CepApi` (URL, CEP inexistente, falha e tempo limite) e o `BuscaDeEnderecoPorCep` (preenchimento, país, bloqueio do envio e descarte da consulta antiga, sem rede). Os componentes, o gráfico, a navegação real e o modo `spring` dependem de conferência manual no navegador, com os MS no ar. `npm run build` faz a checagem de tipos dos templates. Instale com o npm 11 (`npx -y npm@11 install`).
 - Toda mudança de comportamento no backend deve vir com spec nova ou ajustada, e a suíte deve passar antes de considerar a tarefa concluída.
 
 ### Pipeline no Jenkins
@@ -465,7 +493,7 @@ cd microsservicos/ms-usuarios
 - **Log:** só o `RegistroDoServidorEmLog` escreve no log das requisições e das notificações; o `Aplicacao` só escreve a mensagem de configuração inválida antes de subir. Nos MS com Kafka, o `logback.xml` deixa `org.apache.kafka` em `WARN`, para o cliente não despejar a configuração a cada subida.
 - **SQL:** sempre por `conexaoBanco.executar(sql) { PreparedStatement statement -> ... }` com parâmetros `?`; nunca concatene valor de usuário na query.
 - **Estilo Groovy:** tipos explícitos em vez de `def`; sem modificador de visibilidade em classes e métodos públicos; dependências como `private final`; constantes `static final` em `MAIUSCULAS`; indentação de 4 espaços; cabeçalho `@author Guilherme Lima Conte` nas classes.
-- **Frontend Angular:** componentes standalone com signals, sem o sufixo `.component` nos arquivos; uma tela por pasta em `src/app/telas/`, peças reaproveitadas em `compartilhado/`. Só o `ClienteApi` usa `HttpClient`; serviço de fora do Linketinder (hoje, só o ViaCEP) passa pelo `getExterno`, sem a tradução de erro dos MS, e o service de `api/` dele decide o que fazer com a falha; as telas chamam os services de `api/`, que devolvem os modelos de `modelos/`. As telas da empresa e do recrutador recebem candidatos já convertidos em `CandidatoAnonimo` (id, formação, descrição e competências). Formulários reativos com os validadores de `formularios/`; os valores são aparados ao ler, menos a senha. Regras puras (afinidade, competências, gráfico) em `regras/`, testadas sem componente. Mensagens pelo `MensagemService`. Texto vai para o template por interpolação: nada de `[innerHTML]` nem `bypassSecurityTrust*`. Formatação com o Prettier do projeto (`npx prettier --write src/app src/styles.css`). Testes nomeados em português, dados de `src/testes/dados-ficticios.ts`.
+- **Frontend Angular:** componentes standalone com signals, sem o sufixo `.component` nos arquivos; uma tela por pasta em `src/app/telas/`, peças reaproveitadas em `compartilhado/`. Só o `ClienteApi` usa `HttpClient`; serviço de fora do Linketinder (hoje, só o ViaCEP) passa pelo `getExterno`, sem a tradução de erro dos MS, e o service de `api/` dele decide o que fazer com a falha; as telas chamam os services de `api/`, que devolvem os modelos de `modelos/`. As telas da empresa e do recrutador recebem candidatos já convertidos em `CandidatoAnonimo` (id, formação, descrição e competências). Formulários reativos com os validadores de `formularios/`; os valores são aparados ao ler, menos a senha. Formato novo vira uma constante `FORMATO_*` e um validador em `validadores.ts`, com a mensagem em `mensagens-de-erro.ts`; nenhuma tela declara regex própria. Campo que só existe na tela (endereço do CEP, telefone e LinkedIn) fica num `FormGroup` separado do enviado. Regras puras (afinidade, competências, gráfico) em `regras/`, testadas sem componente. Mensagens pelo `MensagemService`. Texto vai para o template por interpolação: nada de `[innerHTML]` nem `bypassSecurityTrust*`. Formatação com o Prettier do projeto (`npx prettier --write src/app src/styles.css`). Testes nomeados em português, dados de `src/testes/dados-ficticios.ts`.
 
 ## Restrições
 

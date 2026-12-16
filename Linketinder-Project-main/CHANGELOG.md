@@ -7,6 +7,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 ## [Não lançado]
 
 ### Documentado
+- Desafio Regex no `AGENTS.md` e no `README.md`: os formatos validados em cada
+  formulário do Angular, telefone e LinkedIn só na tela, as competências como tags e a
+  regra derivada 10 do Princípio do Anonimato para os dois campos (spec
+  `validacao-com-regex`, tarefa 6).
 - `AGENTS.md` e `README.md` deixam de descrever o `frontend/` em TypeScript + Vite,
   removido depois do desafio CEP: como executar, testar, Docker, convenções e
   restrições passam a citar só o `frontend-angular/`, e as seções antigas ficam como

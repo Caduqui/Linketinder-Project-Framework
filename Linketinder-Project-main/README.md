@@ -2,7 +2,7 @@ autor: Guilherme Lima Conte
 
 **Como executar:**
 
-O backend são cinco microsserviços Micronaut, em `microsservicos/`, e o site fica em `frontend-angular/`, em Angular (seção [Frontend em Angular](#frontend-em-angular), no fim deste arquivo). O primeiro site, em TypeScript + Vite na pasta `frontend/`, foi removido depois do desafio CEP; as seções mais antigas deste arquivo ainda o citam como histórico. Nos cadastros do Angular, o endereço é preenchido a partir do CEP pela API do ViaCEP (seção [Endereço pelo CEP com o ViaCEP](#endereço-pelo-cep-com-o-viacep)). O jeito mais simples de subir o backend é pelo Docker, na seção [Execução com Docker](#execução-com-docker), no fim deste arquivo; sem Docker, o passo a passo está em [Backend em microsserviços Micronaut](#backend-em-microsserviços-micronaut).
+O backend são cinco microsserviços Micronaut, em `microsservicos/`, e o site fica em `frontend-angular/`, em Angular (seção [Frontend em Angular](#frontend-em-angular), no fim deste arquivo). O primeiro site, em TypeScript + Vite na pasta `frontend/`, foi removido depois do desafio CEP; as seções mais antigas deste arquivo ainda o citam como histórico. Nos cadastros do Angular, o endereço é preenchido a partir do CEP pela API do ViaCEP (seção [Endereço pelo CEP com o ViaCEP](#endereço-pelo-cep-com-o-viacep)). Todos os formulários do Angular validam os dados com expressões regulares (seção [Validação dos formulários com Regex](#validação-dos-formulários-com-regex)). O jeito mais simples de subir o backend é pelo Docker, na seção [Execução com Docker](#execução-com-docker), no fim deste arquivo; sem Docker, o passo a passo está em [Backend em microsserviços Micronaut](#backend-em-microsserviços-micronaut).
 
 As seções a seguir contam a evolução do projeto, mas o CLI e a API de servlets que várias delas descrevem foram substituídos pelos microsserviços.
 
@@ -652,3 +652,45 @@ npm test -- --watch=false
 ```
 
 Os testes cobrem a consulta ao ViaCEP (URL, CEP encontrado, inexistente, falha de rede e tempo limite) e a regra do formulário (preenchimento, país, bloqueio do envio e descarte da consulta anterior), sem rede e sem backend. As telas são conferidas à mão no navegador.
+
+# Validação dos formulários com Regex
+
+Desafio Regex: todos os formulários do **Angular** (`frontend-angular/`) validam os dados com **expressões regulares em TypeScript** e avisam, abaixo do campo, quando um dado está inconsistente. Enquanto houver um campo inválido, o formulário não é enviado. A validação acontece só no navegador: nenhum microsserviço, rota ou tabela mudou. A spec e o plano estão em `docs/specs/validacao-com-regex/`.
+
+O que cada formulário valida:
+
+| Formulário | Campos validados por regex |
+| --- | --- |
+| Cadastro do candidato | nome, sobrenome, e-mail, CPF, país, CEP, **telefone** e **LinkedIn** |
+| Cadastro da empresa | nome, e-mail, CNPJ, país e CEP |
+| Cadastro de vaga | estado (uma das 27 siglas), cidade e competências |
+| Competências do candidato | competências digitadas |
+| Recrutadores | nome, e-mail e CPF |
+| Login | e-mail |
+
+Exemplos:
+
+- **Nome de pessoa:** aceita `Ana-Clara` e `D'Ávila`; recusa `Ana2` e `Ana  Clara` (dois espaços), com `O campo Nome deve ter só letras, separadas por um espaço, hífen ou apóstrofo.`
+- **Telefone:** aceita `(11) 91234-5678`, `11912345678` e `(11) 3456-7890`; recusa `1234-5678` (sem DDD).
+- **LinkedIn:** aceita `https://www.linkedin.com/in/seu-perfil` (também sem `https://` ou `www.`); recusa página de empresa (`/company/`) e endereço com parâmetros.
+- **Tags:** as tags pré-padronizadas são as competências. Cada item aceita letras, números, espaços e `+ # . / -`, como `C++`, `C#`, `UI/UX` e `.NET`; `<script>` ou `***` são recusados.
+
+Telefone e LinkedIn são opcionais e **não são salvos**: como o endereço do CEP, servem só na tela, e o cadastro envia ao MS Usuários os mesmos campos de antes. As mensagens de erro citam o campo e o formato esperado, sem repetir o que foi digitado.
+
+## Recursos utilizados
+
+- `RegExp` do TypeScript, com a flag `u` e a classe `\p{L}` para aceitar letras acentuadas.
+- Validadores do Reactive Forms do Angular (`ValidatorFn`), um por formato, em `src/app/formularios/validadores.ts`.
+
+## Como executar
+
+Como no [Frontend em Angular](#frontend-em-angular): `npm start` em `frontend-angular/` e abrir os cadastros (`/cadastro/candidato`, `/cadastro/empresa`). As mensagens aparecem sem os microsserviços no ar; eles só são necessários para concluir o cadastro.
+
+## Testes
+
+```bash
+cd frontend-angular
+npm test -- --watch=false
+```
+
+Os testes cobrem cada regex com exemplos aceitos e recusados, as mensagens de erro e o grupo de telefone e LinkedIn, sem navegador e sem backend. As telas são conferidas à mão no navegador.

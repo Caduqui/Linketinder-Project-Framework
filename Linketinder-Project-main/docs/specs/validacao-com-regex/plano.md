@@ -120,8 +120,9 @@ Os testes cobrem as regex, os validadores, as mensagens e o grupo de contato, se
   - nenhum arquivo fora do escopo alterado (nenhum MS, `openapi.yaml` ou script de banco);
   - `CHANGELOG.md` com uma entrada por tarefa.
 - **CHANGELOG:** Documentado — desafio Regex no `AGENTS.md` e no `README.md`: os formatos validados em cada formulário do Angular e o telefone e o LinkedIn só na tela (spec `validacao-com-regex`, tarefa 6).
-- **Situação:** pendente.
+- **Situação:** implementada, aguardando conferência do autor. Checklist em 2026-12-15: 158 testes passando e build sem erro; CA-01 a CA-09 conferidos por teste e no navegador sem os MS; CA-11 por `grep`; a branch não altera nenhum MS, `openapi.yaml` ou script de banco; uma entrada do `CHANGELOG.md` por tarefa. Dependem dos MS no ar: o `sessionStorage` depois do cadastro (CA-07), o CA-10 e a gravação das competências e da vaga.
 
 ## Pendências
 
 - Nenhuma decisão em aberto. A validação vale só no frontend: os MS continuam aceitando o que o contrato aceita hoje, como está em "Fora do escopo" na spec.
+- Conferência do autor com os MS no ar (`docker compose up -d` e `npm start`): cadastrar um candidato fictício com telefone e LinkedIn e ver que o `usuariologado` só tem `tipo`, `id` e `nome` (CA-07); entrar como empresa e ver esse candidato só como `Candidato {id}`, formação, descrição e competências (CA-10); salvar competências e cadastrar uma vaga com `C#` e `UI/UX`; apagar os cadastros fictícios ao final.
