@@ -18,6 +18,7 @@ import {
   dataExistenteNaoFutura,
   formatoCpf,
   formatoEmail,
+  formatoNomeDePessoa,
   obrigatorioAparado,
   tamanhoDaSenha,
   tamanhoMaximoAparado,
@@ -65,7 +66,7 @@ export class Recrutadores implements OnInit {
   });
 
   protected readonly form = new FormGroup({
-    nome: campoDeTexto(obrigatorioAparado, tamanhoMaximoAparado(50)),
+    nome: campoDeTexto(obrigatorioAparado, tamanhoMaximoAparado(50), formatoNomeDePessoa),
     area: new FormControl<AreaDeRecrutamento | ''>('', {
       nonNullable: true,
       validators: [Validators.required],

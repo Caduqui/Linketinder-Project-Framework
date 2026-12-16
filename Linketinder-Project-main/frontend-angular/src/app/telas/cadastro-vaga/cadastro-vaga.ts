@@ -9,6 +9,7 @@ import { MensagemService } from '../../compartilhado/mensagem/mensagem.service';
 import { campoDeTexto } from '../../formularios/campos';
 import {
   competenciasAte50,
+  formatoLugar,
   formatoUf,
   obrigatorioAparado,
   tamanhoMaximoAparado,
@@ -40,7 +41,7 @@ export class CadastroVaga {
     nome: campoDeTexto(obrigatorioAparado, tamanhoMaximoAparado(100)),
     descricao: campoDeTexto(obrigatorioAparado, tamanhoMaximoAparado(500)),
     estado: campoDeTexto(obrigatorioAparado, formatoUf),
-    cidade: campoDeTexto(obrigatorioAparado, tamanhoMaximoAparado(100)),
+    cidade: campoDeTexto(obrigatorioAparado, tamanhoMaximoAparado(100), formatoLugar),
     competencias: campoDeTexto(obrigatorioAparado, competenciasAte50),
   });
 

@@ -11,6 +11,8 @@ import {
   formatoCep,
   formatoCnpj,
   formatoEmail,
+  formatoLugar,
+  formatoNomeDeEmpresa,
   obrigatorioAparado,
   tamanhoDaSenha,
   tamanhoMaximoAparado,
@@ -42,10 +44,10 @@ export class CadastroEmpresa {
   protected readonly enviando = signal(false);
 
   protected readonly form = new FormGroup({
-    nome: campoDeTexto(obrigatorioAparado, tamanhoMaximoAparado(100)),
+    nome: campoDeTexto(obrigatorioAparado, tamanhoMaximoAparado(100), formatoNomeDeEmpresa),
     email: campoDeTexto(obrigatorioAparado, tamanhoMaximoAparado(200), formatoEmail),
     cnpj: campoDeTexto(obrigatorioAparado, formatoCnpj),
-    pais: campoDeTexto(obrigatorioAparado, tamanhoMaximoAparado(100)),
+    pais: campoDeTexto(obrigatorioAparado, tamanhoMaximoAparado(100), formatoLugar),
     cep: campoDeTexto(obrigatorioAparado, formatoCep),
     descricao: campoDeTexto(obrigatorioAparado, tamanhoMaximoAparado(500)),
     senha: campoDeTexto(Validators.required, tamanhoDaSenha),

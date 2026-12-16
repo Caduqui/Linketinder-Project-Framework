@@ -80,7 +80,7 @@ Os testes cobrem as regex, os validadores, as mensagens e o grupo de contato, se
 - **Validação:** `npm test -- --watch=false` e `npm run build` passam. No navegador, CA-01, CA-02 e CA-05: cada valor recusado da spec mostra a mensagem ao sair do campo e o envio não chama a API (aba Network vazia); os aceitos cadastram normalmente. Os cadastros feitos na conferência usam dados fictícios e são apagados ao final.
 - **Anonimato:** os corpos enviados não mudam; conferir no DevTools que o `POST /candidatos`, o `POST /empresas`, o `POST /recrutadores` e o `POST /vagas` têm os mesmos campos de antes.
 - **CHANGELOG:** Modificado — cadastros de candidato, empresa, recrutador e vaga do Angular validam nome, país, cidade e UF por regex, com mensagem abaixo do campo (spec `validacao-com-regex`, tarefa 3).
-- **Situação:** pendente.
+- **Situação:** implementada, aguardando conferência do autor. A UF da vaga entrou na tarefa 2, junto com a troca do `exatamenteDuasLetras`. CA-01, CA-02 e CA-05 conferidos no navegador em 2026-12-15 pelo agente, sem os MS no ar (valores recusados e aceitos de cada campo e envio sem requisição); falta conferir o corpo dos `POST` com os MS no ar.
 
 ### 4. Telefone e LinkedIn no cadastro do candidato, só na tela
 

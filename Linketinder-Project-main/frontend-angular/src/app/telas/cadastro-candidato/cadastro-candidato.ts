@@ -12,6 +12,8 @@ import {
   formatoCep,
   formatoCpf,
   formatoEmail,
+  formatoLugar,
+  formatoNomeDePessoa,
   obrigatorioAparado,
   tamanhoDaSenha,
   tamanhoMaximoAparado,
@@ -43,12 +45,12 @@ export class CadastroCandidato {
   protected readonly enviando = signal(false);
 
   protected readonly form = new FormGroup({
-    nome: campoDeTexto(obrigatorioAparado, tamanhoMaximoAparado(50)),
-    sobrenome: campoDeTexto(obrigatorioAparado, tamanhoMaximoAparado(50)),
+    nome: campoDeTexto(obrigatorioAparado, tamanhoMaximoAparado(50), formatoNomeDePessoa),
+    sobrenome: campoDeTexto(obrigatorioAparado, tamanhoMaximoAparado(50), formatoNomeDePessoa),
     dataNascimento: campoDeTexto(obrigatorioAparado, dataExistenteNaoFutura()),
     email: campoDeTexto(obrigatorioAparado, tamanhoMaximoAparado(200), formatoEmail),
     cpf: campoDeTexto(obrigatorioAparado, formatoCpf),
-    pais: campoDeTexto(obrigatorioAparado, tamanhoMaximoAparado(100)),
+    pais: campoDeTexto(obrigatorioAparado, tamanhoMaximoAparado(100), formatoLugar),
     cep: campoDeTexto(obrigatorioAparado, formatoCep),
     descricao: campoDeTexto(obrigatorioAparado, tamanhoMaximoAparado(500)),
     formacao: campoDeTexto(obrigatorioAparado, tamanhoMaximoAparado(100)),
