@@ -27,6 +27,18 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 - Sincronização da documentação do microsserviço com o estado atual do código e do repositório, incluindo `AGENTS.md`, `docs/specs/microservico/spec.md` e `docs/specs/microservico/plano.md` (revisão de 2026-10-13).
 
 ### Adicionado
+- Campos de endereço preenchidos pelo CEP no cadastro de empresa do Angular, com o mesmo
+  componente e a mesma busca do candidato (spec `endereco-por-cep`, tarefa 4).
+- Campos de endereço (endereço, número, bairro, cidade e estado) preenchidos pelo CEP no
+  cadastro de candidato do Angular, pelo componente `CamposDeEndereco`, sem mudar o que é
+  enviado ao MS Usuários (spec `endereco-por-cep`, tarefa 3).
+- Busca de endereço pelo CEP nos formulários do Angular (`BuscaDeEnderecoPorCep`), que
+  preenche endereço, bairro, cidade e estado, põe `Brasil` no país vazio, vale só para o
+  último CEP digitado e bloqueia o envio durante a busca ou com CEP inexistente
+  (spec `endereco-por-cep`, tarefa 2).
+- Consulta ao ViaCEP no Angular (`CepApi`), que classifica o CEP em encontrado, não
+  encontrado ou serviço indisponível, com tempo limite de 5 segundos; o `ClienteApi`
+  ganhou o `getExterno` e o ambiente, o `urlViaCep` (spec `endereco-por-cep`, tarefa 1).
 - Tela de recrutadores da empresa no Angular, com cadastro, contagem por área, atribuição
   e remoção de vagas e exclusão (spec `frontend-angular`, tarefa 15).
 - Vagas do recrutador e fila de candidatos da vaga no Angular, com curtida pela empresa
@@ -224,6 +236,9 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
   com o frontend (spec `microservico`, tarefa 7).
 
 ### Modificado
+- Documentação da busca de endereço por CEP no `AGENTS.md` (status, estrutura, regras,
+  anonimato, execução, testes e convenção do `getExterno`) e no `README.md`, com a seção
+  "Endereço pelo CEP com o ViaCEP" (spec `endereco-por-cep`, tarefa 5).
 - `AGENTS.md`, `README.md` e a spec passam a descrever o frontend Angular em
   `frontend-angular/` (spec `frontend-angular`, tarefa 16).
 - O Kafka do compose ganhou um segundo listener, `kafka:29092`, para os

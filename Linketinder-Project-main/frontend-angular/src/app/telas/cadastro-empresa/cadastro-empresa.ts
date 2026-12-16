@@ -4,6 +4,7 @@ import { FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 
 import { UsuariosApi } from '../../api/usuarios-api';
+import { CamposDeEndereco } from '../../compartilhado/campos-de-endereco/campos-de-endereco';
 import { ErroDeCampo } from '../../compartilhado/erro-de-campo/erro-de-campo';
 import { MensagemService } from '../../compartilhado/mensagem/mensagem.service';
 import {
@@ -14,7 +15,9 @@ import {
   tamanhoDaSenha,
   tamanhoMaximoAparado,
 } from '../../formularios/validadores';
+import { BuscaDeEnderecoPorCep } from '../../formularios/busca-de-endereco-por-cep';
 import { campoDeTexto } from '../../formularios/campos';
+import { grupoDeEndereco } from '../../formularios/endereco';
 import { lerValoresAparados } from '../../formularios/valores-do-formulario';
 import { SessaoService } from '../../sessao/sessao.service';
 
@@ -24,8 +27,9 @@ import { SessaoService } from '../../sessao/sessao.service';
  */
 @Component({
   selector: 'app-cadastro-empresa',
-  imports: [ReactiveFormsModule, RouterLink, ErroDeCampo],
+  imports: [ReactiveFormsModule, RouterLink, ErroDeCampo, CamposDeEndereco],
   templateUrl: './cadastro-empresa.html',
+  providers: [BuscaDeEnderecoPorCep],
 })
 export class CadastroEmpresa {
   private readonly usuariosApi = inject(UsuariosApi);
@@ -33,6 +37,7 @@ export class CadastroEmpresa {
   private readonly mensagens = inject(MensagemService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  protected readonly buscaDeEndereco = inject(BuscaDeEnderecoPorCep);
 
   protected readonly enviando = signal(false);
 
@@ -46,7 +51,17 @@ export class CadastroEmpresa {
     senha: campoDeTexto(Validators.required, tamanhoDaSenha),
   });
 
+  protected readonly endereco = grupoDeEndereco();
+
+  constructor() {
+    this.buscaDeEndereco.ligar(this.form.controls.cep, this.form.controls.pais, this.endereco);
+  }
+
   protected cadastrar(): void {
+    if (this.buscaDeEndereco.bloqueiaEnvio()) {
+      return;
+    }
+
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;

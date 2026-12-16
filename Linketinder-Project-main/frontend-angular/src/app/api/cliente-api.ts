@@ -28,6 +28,10 @@ export class ClienteApi {
     return this.requisitar<T>(servico, 'DELETE', caminho);
   }
 
+  getExterno<T>(url: string): Observable<T> {
+    return this.http.get<T>(url);
+  }
+
   private requisitar<T>(
     servico: Microsservico,
     metodo: MetodoHttp,

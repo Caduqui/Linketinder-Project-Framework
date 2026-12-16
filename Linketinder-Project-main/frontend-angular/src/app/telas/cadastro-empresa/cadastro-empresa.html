@@ -57,6 +57,12 @@
         placeholder="00000-000"
       />
       <app-erro-de-campo [controle]="form.controls.cep" campo="CEP" id="erro-empresa-cep" />
+      <app-campos-de-endereco
+        [grupo]="endereco"
+        prefixo="empresa"
+        [situacao]="buscaDeEndereco.situacao()"
+        [mensagem]="buscaDeEndereco.mensagem()"
+      />
 
       <label for="empresa-descricao">Descrição da empresa</label>
       <textarea
@@ -81,7 +87,9 @@
       />
       <app-erro-de-campo [controle]="form.controls.senha" campo="Senha" id="erro-empresa-senha" />
 
-      <button type="submit" [disabled]="enviando()">Cadastrar empresa</button>
+      <button type="submit" [disabled]="enviando() || buscaDeEndereco.bloqueiaEnvio()">
+        Cadastrar empresa
+      </button>
     </form>
 
     <p class="alternar-acesso">Já tem uma conta? <a routerLink="/login/empresa">Entrar</a></p>

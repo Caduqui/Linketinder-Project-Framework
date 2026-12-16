@@ -6,7 +6,7 @@ Guia para agentes de IA que trabalham neste repositório. Leia inteiro antes de 
 
 Sempre que houver dúvida, ambiguidade ou uma decisão que não esteja escrita aqui (regra de negócio, mudança de schema, nova dependência, contrato da API, o que fazer com uma pendência listada abaixo), **pare e pergunte ao autor antes de decidir sozinho**. Explique o que encontrou e quais são as opções. Não "resolva" silenciosamente uma inconsistência entre este documento e o código.
 
-## Status atual do repositório (2026-12-10)
+## Status atual do repositório (2026-12-15)
 
 O backend foi reescrito com o **Micronaut Framework** na feature `backend-micronaut` (spec, plano e revisão em `docs/specs/backend-micronaut/`). Ele é formado por **quatro microsserviços** independentes em `microsservicos/`. O CLI, a API de servlets no Tomcat e o antigo `microservico-cadastro/` foram removidos, junto com o build Gradle da raiz e a pasta `lib/`.
 
@@ -23,6 +23,8 @@ Depois veio o **desafio Docker**, **sem spec**, no branch `feature/docker`: cada
 Depois veio o **desafio Angular**, na feature `frontend-angular` (spec e plano em `docs/specs/frontend-angular/`), no branch `feature/angular`: um **segundo frontend**, em **Angular 21**, na pasta `frontend-angular/`, com paridade completa com o `frontend/` (home, login dos três perfis, cadastros, competências, fila de vagas, cadastro de vaga, fila de candidatos da vaga e recrutadores) e as telas do desafio: perfil do candidato com a lista de vagas e perfil da empresa com as vagas, a lista anônima de candidatos e o gráfico de competências. Ele chama os mesmos MS, com o mesmo contrato, e tem o modo `spring`. O `frontend/` continua como estava e os dois disputam a porta 5173: rode um de cada vez. Nenhum MS, schema ou script de banco mudou.
 
 Depois veio o **desafio Swagger**, no branch `feature/swagger`: a documentação OpenAPI 3 das APIs dos quatro MS Micronaut com rotas, em um só arquivo, `microsservicos/docs-api/openapi.yaml`, escrito à mão a partir dos controllers, com um `index.html` que mostra o arquivo no Swagger UI (por CDN). Nenhum MS, rota, dependência ou regra de negócio mudou; os MS Spring e o MS E-mails ficaram fora (ver [Documentação das APIs](#documentação-das-apis-desafio-swagger)).
+
+Depois veio o **desafio CEP**, na feature `endereco-por-cep`, no branch `feature/cep`: os cadastros de candidato e de empresa do **Angular** consultam o [ViaCEP](https://viacep.com.br/) pelo navegador e preenchem endereço, bairro, cidade e estado a partir do CEP (ver [Endereço pelo CEP](#endereço-pelo-cep-frontend-angular-viacep)). Os campos de endereço só aparecem na tela e não são salvos: nenhum MS, schema, contrato ou `openapi.yaml` mudou.
 
 Qualquer mudança nova deve ser refletida aqui, na spec da feature (quando houver) e no `CHANGELOG.md` antes de fechar a tarefa.
 
@@ -43,12 +45,13 @@ O repositório tem três partes: o backend, em cinco microsserviços (MS) Micron
 | MS Núcleo Spring (`microsservicos-spring/nucleo`) | Desafio Spring: candidato, empresa, vaga, recrutador, login, curtidas e match, no banco `linketinder` | `8086` |
 | MS Competências Spring (`microsservicos-spring/competencias`) | Desafio Spring: competências do candidato e da vaga, no banco `linketinder_competencias` | `8087` |
 | Frontend (`frontend/`) | Páginas estáticas em TypeScript que chamam os MS Micronaut com `fetch` (ou os Spring, no modo `spring`) | `5173` (Vite) |
-| Frontend Angular (`frontend-angular/`) | SPA em Angular 21 com as mesmas telas e mais os perfis do candidato e da empresa; chama os MS Micronaut com `HttpClient` (ou os Spring, na configuração `spring`) | `5173` (`ng serve`) |
+| Frontend Angular (`frontend-angular/`) | SPA em Angular 21 com as mesmas telas e mais os perfis do candidato e da empresa e a busca de endereço pelo CEP nos cadastros; chama os MS Micronaut com `HttpClient` (ou os Spring, na configuração `spring`) e o ViaCEP | `5173` (`ng serve`) |
 
 - Cada MS é uma aplicação à parte: build Gradle, wrapper, `.gitignore` e código próprios (pacote `org.linketinder.<ms>`), aberta em uma janela própria do IntelliJ. **Nenhum MS importa código de outro**: o que é comum (formato de erro, CORS, log, conexão) é repetido em cada um.
 - Os cinco Micronaut usam o **mesmo PostgreSQL** e **nenhum chama outro por HTTP**. Quando um MS precisa de dado de outro agregado (o MS Curtidas saber de quem é a vaga, o MS Vagas saber se a empresa existe, o MS E-mails saber os e-mails dos candidatos), ele consulta direto no banco.
 - A única comunicação entre MS Micronaut é por **Kafka**, num sentido só: o MS Vagas publica no tópico `vagas-criadas` e o MS E-mails consome, no grupo `ms-emails`.
 - Os dois MS Spring são a exceção: o Competências tem banco próprio e os dois **conversam por HTTP** (pacotes `org.linketinder.spring.nucleo` e `org.linketinder.spring.competencias`, sem importar código de outro MS).
+- O Angular consulta também o ViaCEP (`https://viacep.com.br/ws/<cep>/json/`), um serviço público de fora do Linketinder, direto do navegador. Nenhum MS fala com o ViaCEP.
 - Os dois frontends são os únicos clientes. Eles não guardam dados próprios: o `sessionStorage` guarda apenas quem está logado (`tipo`, `id`, `nome` e, para o recrutador, `idEmpresa`), na mesma chave `usuariologado` nos dois.
 - Curtida e match existem só no MS Curtidas e no banco. Não há rota nem tela que liste matches.
 
@@ -141,16 +144,20 @@ frontend-angular/
   public/icones/     curtir.png e passar.png
   src/
     index.html, main.ts, styles.css (estilo global portado do frontend/style.css)
-    environments/    environment.ts (MS Micronaut 8081 a 8084) e environment.spring.ts (Núcleo 8086, Competências 8087)
+    environments/    environment.ts (MS Micronaut 8081 a 8084) e environment.spring.ts (Núcleo 8086, Competências 8087);
+                     os dois com o urlViaCep (https://viacep.com.br/ws)
     testes/          dados-ficticios.ts, só para os testes
     app/
       app.ts, app.config.ts, app.routes.ts (rotas com guards; perfil-empresa carregado sob demanda)
-      modelos/       tipos do domínio, das sessões e dos corpos da API (CandidatoAnonimo para empresa e recrutador)
-      api/           ClienteApi (único que usa HttpClient; URL de cada MS e ErroApi), um service por MS e conversoes.ts
+      modelos/       tipos do domínio, das sessões e dos corpos da API (CandidatoAnonimo para empresa e recrutador);
+                     endereco.ts com RespostaViaCep, EnderecoDoCep e ResultadoDeCep
+      api/           ClienteApi (único que usa HttpClient; URL de cada MS, ErroApi e getExterno), um service por MS,
+                     CepApi (ViaCEP) e conversoes.ts
       sessao/        SessaoService (sessionStorage), guards.ts e paginas-iniciais.ts
-      regras/        afinidade, competências escolhidas e contagem do gráfico
-      formularios/   validadores, mensagens de erro, leitura com os campos aparados e campoDeTexto
-      compartilhado/ cabecalho, mensagem, erro-de-campo, card, fila-de-cards e grafico-competencias
+      regras/        afinidade, competências escolhidas, contagem do gráfico e cep (digitosDoCep)
+      formularios/   validadores, mensagens de erro, leitura com os campos aparados, campoDeTexto, grupoDeEndereco
+                     e BuscaDeEnderecoPorCep (service com escopo de componente)
+      compartilhado/ cabecalho, mensagem, erro-de-campo, card, fila-de-cards, grafico-competencias e campos-de-endereco
       telas/         home, login, cadastro-candidato, cadastro-empresa, competencias, perfil-candidato,
                      fila-de-vagas, cadastro-vaga, perfil-empresa, vagas-recrutador, candidatos-da-vaga, recrutadores
 ```
@@ -274,6 +281,18 @@ Desafio separado do Micronaut, sem spec; o contrato está no `README.md` ("Backe
 - **Tabelas antigas:** ao excluir candidato ou vaga, o Núcleo também apaga as linhas de `candidato_competencia` e `vaga_competencia` do `linketinder` gravadas pelos MS Micronaut, porque as FKs impediriam a exclusão.
 - **Erros:** os mesmos dos MS Micronaut, mais `503` com `{"erro": ...}` quando o outro MS não responde.
 
+### Endereço pelo CEP (frontend Angular, ViaCEP)
+
+Spec `endereco-por-cep`. Vale só nos cadastros de candidato e de empresa do `frontend-angular/`, nos modos Micronaut e `spring`.
+
+- Abaixo do CEP, os cadastros mostram Endereço, Número, Bairro, Cidade e Estado. Esses campos ficam num `FormGroup` separado do formulário enviado: **não vão ao MS Usuários, ao `sessionStorage` nem ao banco**. O corpo do `POST /candidatos` e do `POST /empresas` não mudou.
+- Quando o CEP passa a ter formato válido (o mesmo `FORMATO_CEP` do validador), o `BuscaDeEnderecoPorCep` consulta o ViaCEP pelo `CepApi`, só com os 8 dígitos. Formato inválido não consulta. CEP igual ao anterior (com ou sem hífen) não repete a consulta, e um CEP novo cancela a consulta em andamento (`switchMap`).
+- **Encontrado:** preenche Endereço (`logradouro`), Bairro, Cidade (`localidade`) e Estado (`uf`), substituindo o que havia; mantém o Número; põe `Brasil` no País só se ele estiver vazio. Os campos continuam editáveis e nenhum é obrigatório.
+- **Não encontrado** (`"erro": true` ou `"erro": "true"`, que é o que a API devolve hoje): `CEP não encontrado. Confira o número digitado.`, os quatro campos limpos e o envio bloqueado.
+- **ViaCEP fora do ar** (rede, status diferente de `200`, corpo que não é objeto ou mais de 5 s): `Não foi possível consultar o CEP agora. Preencha o endereço manualmente.` e o envio liberado.
+- Durante a busca, a tela mostra `Buscando endereço...` e o botão de envio fica desabilitado.
+- O CEP `69921-000` do enunciado do desafio não existe no ViaCEP (conferido em 2026-12-15); por decisão do autor ele bloqueia o envio como qualquer CEP inexistente. O `75390-596` serve de exemplo nos dois cadastros.
+
 ### Outras regras
 
 - Índice de afinidade (só no frontend, `calcularAfinidade` em `ts/afinidade.ts`): competências em comum ÷ total de competências da vaga, em porcentagem arredondada, ignorando maiúsculas/minúsculas e espaços das pontas; vaga sem competências dá 0%.
@@ -307,6 +326,7 @@ Regras derivadas:
 6. Se uma feature parecer exigir a exposição de um dado fora da tabela (ou se não estiver claro de qual lado é a tela), **pergunte antes de implementar**.
 7. O recrutador é interno à empresa: nenhuma saída, em nenhum momento, revela ao candidato que recrutadores existem ou qual deles o analisou. Curtida de recrutador vale como interesse da empresa, e é a empresa que aparece no match.
 8. O e-mail de vaga nova é uma saída para o candidato antes do match: traz só nome, descrição, competências e cidade/estado da vaga e a data e hora da publicação, nunca a empresa, o recrutador ou o endereço de outro candidato. A mensagem do tópico `vagas-criadas` também não leva nada da empresa, e os logs do MS Vagas e do MS E-mails só registram o `id` da vaga, contagens e tipos de falha.
+9. O CEP digitado nos cadastros do Angular vai ao ViaCEP, serviço externo, sozinho: só os 8 dígitos, por HTTPS, sem nome, e-mail, documento ou outro campo. O endereço devolvido só aparece no formulário de quem está se cadastrando e não é enviado a nenhum MS nem guardado.
 
 ### Pendências conhecidas (código ainda fora da regra)
 
@@ -399,6 +419,8 @@ Cada MS roda a partir da própria pasta; no Windows use `gradlew.bat` (ou `./gra
   npm run build            # checagem de tipos e build de produção em dist/
   ```
 
+  A busca de endereço pelo CEP precisa de internet para chegar ao ViaCEP; sem ela, os cadastros só avisam e deixam preencher o endereço à mão.
+
   **Conflito de porta:** o `ng serve` e o Vite do `frontend/` usam a 5173, que é a única origem liberada no CORS dos MS; rode um de cada vez. A sessão também fica no `sessionStorage`, e o fluxo começa em `/` (escolher o perfil).
 
 ### Docker (desafio Docker)
@@ -444,7 +466,7 @@ cd microsservicos/ms-usuarios
 - Interface simulada por `Mock` não declara exceção checada: se o teste precisa lançar `SQLException` por um mock, o método da interface declara `throws SQLException` (como `CandidatoRepositorio.listarEmails()` no MS E-mails); senão o Spock a entrega embrulhada em `UndeclaredThrowableException`.
 - Cada MS Spring tem a própria suíte, que roda sem banco: `cd microsservicos-spring/nucleo` (ou `competencias`) e `./gradlew test`. Os services usam `Mock` dos repositórios do Spring Data e da interface do outro MS (`integracao/`); os controllers são chamados pelo MockMvc (`ClienteDeTeste`), com o `TratadorDeErros` da aplicação; os clientes HTTP são testados com o `MockRestServiceServer`. O `AplicacaoSpec` sobe a aplicação inteira no perfil `test`, com o Hibernate impedido de abrir conexão: mapeamento JPA ou consulta JPQL errada derruba o contexto. O SQL nativo (`ON CONFLICT` e o match) depende de conferência manual com o PostgreSQL.
 - O `frontend/` não tem testes unitários e não precisa ter (dispensado pelo desafio); valide com `npx tsc --noEmit` e manualmente no navegador.
-- O `frontend-angular/` tem testes unitários (Vitest com jsdom, sem navegador nem backend): `cd frontend-angular` e `npm test -- --watch=false`. Cobrem o `ClienteApi` e os services de API (URL, método, corpo e tradução de erros, com `HttpTestingController`), as conversões (incluindo o `CandidatoAnonimo`), a sessão, os guards, as regras, os validadores, as mensagens de erro e o `MensagemService`. Os componentes, o gráfico, a navegação real e o modo `spring` dependem de conferência manual no navegador, com os MS no ar. `npm run build` faz a checagem de tipos dos templates. Instale com o npm 11 (`npx -y npm@11 install`).
+- O `frontend-angular/` tem testes unitários (Vitest com jsdom, sem navegador nem backend): `cd frontend-angular` e `npm test -- --watch=false`. Cobrem o `ClienteApi` e os services de API (URL, método, corpo e tradução de erros, com `HttpTestingController`), as conversões (incluindo o `CandidatoAnonimo`), a sessão, os guards, as regras, os validadores, as mensagens de erro, o `MensagemService`, o `CepApi` (URL, CEP inexistente, falha e tempo limite) e o `BuscaDeEnderecoPorCep` (preenchimento, país, bloqueio do envio e descarte da consulta antiga, sem rede). Os componentes, o gráfico, a navegação real e o modo `spring` dependem de conferência manual no navegador, com os MS no ar. `npm run build` faz a checagem de tipos dos templates. Instale com o npm 11 (`npx -y npm@11 install`).
 - Toda mudança de comportamento no backend deve vir com spec nova ou ajustada, e a suíte deve passar antes de considerar a tarefa concluída.
 
 ### Pipeline no Jenkins
@@ -479,7 +501,7 @@ cd microsservicos/ms-usuarios
 - **Estilo Groovy:** tipos explícitos em vez de `def`; sem modificador de visibilidade em classes e métodos públicos; dependências como `private final`; constantes `static final` em `MAIUSCULAS`; indentação de 4 espaços; cabeçalho `@author Guilherme Lima Conte` nas classes.
 - **Frontend:** uma tela por módulo em `ts/telas/`; o acesso aos MS fica em `ts/api/` (`http.ts` tem a URL base de cada MS, monta a requisição e lança `ErroApi`; `api.ts` tem uma função por endpoint, usando o cliente do MS daquela rota) e nenhum outro módulo chama `fetch`; tipos em `modelos.ts`, DOM e mensagens em `dom.ts`, sessão em `sessao.ts`, caminhos entre páginas em `navegacao.ts`. Funções exportadas com nomes em português. `main.ts` é o único ponto de entrada e só liga o que existe na página aberta.
 - **Nada de `innerHTML`:** texto vindo do usuário ou do banco entra no DOM por `textContent` ou por elementos criados com `createElement`.
-- **Frontend Angular:** componentes standalone com signals, sem o sufixo `.component` nos arquivos; uma tela por pasta em `src/app/telas/`, peças reaproveitadas em `compartilhado/`. Só o `ClienteApi` usa `HttpClient`; as telas chamam os services de `api/`, que devolvem os modelos de `modelos/`. As telas da empresa e do recrutador recebem candidatos já convertidos em `CandidatoAnonimo` (id, formação, descrição e competências). Formulários reativos com os validadores de `formularios/`; os valores são aparados ao ler, menos a senha. Regras puras (afinidade, competências, gráfico) em `regras/`, testadas sem componente. Mensagens pelo `MensagemService`. Texto vai para o template por interpolação: nada de `[innerHTML]` nem `bypassSecurityTrust*`. Formatação com o Prettier do projeto (`npx prettier --write src/app src/styles.css`). Testes nomeados em português, dados de `src/testes/dados-ficticios.ts`.
+- **Frontend Angular:** componentes standalone com signals, sem o sufixo `.component` nos arquivos; uma tela por pasta em `src/app/telas/`, peças reaproveitadas em `compartilhado/`. Só o `ClienteApi` usa `HttpClient`; serviço de fora do Linketinder (hoje, só o ViaCEP) passa pelo `getExterno`, sem a tradução de erro dos MS, e o service de `api/` dele decide o que fazer com a falha; as telas chamam os services de `api/`, que devolvem os modelos de `modelos/`. As telas da empresa e do recrutador recebem candidatos já convertidos em `CandidatoAnonimo` (id, formação, descrição e competências). Formulários reativos com os validadores de `formularios/`; os valores são aparados ao ler, menos a senha. Regras puras (afinidade, competências, gráfico) em `regras/`, testadas sem componente. Mensagens pelo `MensagemService`. Texto vai para o template por interpolação: nada de `[innerHTML]` nem `bypassSecurityTrust*`. Formatação com o Prettier do projeto (`npx prettier --write src/app src/styles.css`). Testes nomeados em português, dados de `src/testes/dados-ficticios.ts`.
 
 ## Restrições
 

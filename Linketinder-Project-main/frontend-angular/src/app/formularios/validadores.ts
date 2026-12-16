@@ -10,7 +10,7 @@ import { separarPorVirgula } from '../regras/competencias-escolhidas';
 const FORMATO_EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const FORMATO_CPF = /^(?:\d{11}|\d{3}\.\d{3}\.\d{3}-\d{2})$/;
 const FORMATO_CNPJ = /^(?:\d{14}|\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2})$/;
-const FORMATO_CEP = /^(?:\d{8}|\d{5}-\d{3})$/;
+export const FORMATO_CEP = /^(?:\d{8}|\d{5}-\d{3})$/;
 const FORMATO_DATA = /^(\d{4})-(\d{2})-(\d{2})$/;
 const DUAS_LETRAS = /^[A-Za-z]{2}$/;
 
@@ -55,7 +55,9 @@ export const tamanhoDaSenha: ValidatorFn = (controle) => {
   }
 
   const foraDoTamanho = senha.length < TAMANHO_MINIMO_SENHA || senha.length > TAMANHO_MAXIMO_SENHA;
-  return foraDoTamanho ? { tamanhoDaSenha: { minimo: TAMANHO_MINIMO_SENHA, maximo: TAMANHO_MAXIMO_SENHA } } : null;
+  return foraDoTamanho
+    ? { tamanhoDaSenha: { minimo: TAMANHO_MINIMO_SENHA, maximo: TAMANHO_MAXIMO_SENHA } }
+    : null;
 };
 
 export const competenciasAte50: ValidatorFn = (controle) => {
