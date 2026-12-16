@@ -106,7 +106,7 @@ Os testes cobrem as regex, os validadores, as mensagens e o grupo de contato, se
 - **Validação:** `npm test -- --watch=false` e `npm run build` passam. No navegador, CA-08 nas duas telas: os itens recusados mostram a mensagem abaixo do campo e não há requisição; a lista aceita é gravada.
 - **Anonimato:** não exibe dados de outra parte; a mensagem não repete a competência digitada (CA-09).
 - **CHANGELOG:** Modificado — competências digitadas na tela de competências e no cadastro de vaga do Angular validadas por regex, item a item, com mensagem abaixo do campo (spec `validacao-com-regex`, tarefa 5).
-- **Situação:** pendente.
+- **Situação:** implementada, aguardando conferência do autor. CA-08 conferido no navegador em 2026-12-15 pelo agente, sem os MS no ar, nas duas telas: itens recusados mostram a mensagem e não geram requisição; a lista aceita sai no corpo do `POST`. Falta conferir a gravação com os MS no ar.
 
 ### 6. Regressão e documentação
 

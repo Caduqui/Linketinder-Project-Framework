@@ -52,6 +52,11 @@ const MENSAGENS: readonly [string, GeradorDeMensagem][] = [
     (campo) =>
       `O campo ${campo} deve ter só letras, separadas por um espaço, hífen ou apóstrofo, como Santa Bárbara d'Oeste.`,
   ],
+  [
+    'competenciaInvalida',
+    (campo) =>
+      `Cada item do campo ${campo} deve ter só letras, números, espaços e os sinais + # . / -, como C++ ou UI/UX.`,
+  ],
   ['semCompetencia', (campo) => `Informe ao menos uma competência no campo ${campo}.`],
   [
     'competenciaLonga',

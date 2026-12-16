@@ -8,7 +8,7 @@ import { ErroDeCampo } from '../../compartilhado/erro-de-campo/erro-de-campo';
 import { MensagemService } from '../../compartilhado/mensagem/mensagem.service';
 import { campoDeTexto } from '../../formularios/campos';
 import {
-  competenciasAte50,
+  competenciasValidas,
   formatoLugar,
   formatoUf,
   obrigatorioAparado,
@@ -42,7 +42,7 @@ export class CadastroVaga {
     descricao: campoDeTexto(obrigatorioAparado, tamanhoMaximoAparado(500)),
     estado: campoDeTexto(obrigatorioAparado, formatoUf),
     cidade: campoDeTexto(obrigatorioAparado, tamanhoMaximoAparado(100), formatoLugar),
-    competencias: campoDeTexto(obrigatorioAparado, competenciasAte50),
+    competencias: campoDeTexto(obrigatorioAparado, competenciasValidas),
   });
 
   protected cadastrar(): void {

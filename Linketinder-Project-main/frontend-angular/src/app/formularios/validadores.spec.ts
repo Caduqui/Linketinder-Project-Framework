@@ -1,7 +1,7 @@
 import { FormControl, ValidatorFn } from '@angular/forms';
 
 import {
-  competenciasAte50,
+  competenciasValidas,
   dataExistenteNaoFutura,
   formatoCep,
   formatoCnpj,
@@ -188,23 +188,40 @@ describe('validadores', () => {
     });
   });
 
-  describe('competenciasAte50', () => {
+  describe('competenciasValidas', () => {
     it('aceita competências de até 50 caracteres', () => {
-      expect(validar(competenciasAte50, `Java, ${'a'.repeat(50)}`)).toBeNull();
+      expect(validar(competenciasValidas, `Java, ${'a'.repeat(50)}`)).toBeNull();
     });
 
     it('recusa competência com mais de 50', () => {
-      expect(validar(competenciasAte50, `Java, ${'a'.repeat(51)}`)).toEqual({
+      expect(validar(competenciasValidas, `Java, ${'a'.repeat(51)}`)).toEqual({
         competenciaLonga: { maximo: 50 },
       });
     });
 
     it('recusa texto só com vírgulas', () => {
-      expect(validar(competenciasAte50, ' , ,')).toEqual({ semCompetencia: true });
+      expect(validar(competenciasValidas, ' , ,')).toEqual({ semCompetencia: true });
     });
 
     it('deixa o vazio para o obrigatório', () => {
-      expect(validar(competenciasAte50, '')).toBeNull();
+      expect(validar(competenciasValidas, '')).toBeNull();
+    });
+
+    it('aceita as tags com letras, números, espaços e + # . / -', () => {
+      expect(
+        validar(competenciasValidas, 'Java, UI/UX, C++, C#, .NET, Node.js, Spring Framework'),
+      ).toBeNull();
+      expect(validar(competenciasValidas, 'Comunicação, Soft Skills, Java 21')).toBeNull();
+    });
+
+    it('descarta itens vazios entre as vírgulas', () => {
+      expect(validar(competenciasValidas, 'Java, , SQL')).toBeNull();
+    });
+
+    it('recusa item com caractere fora da lista ou sem letra nem número', () => {
+      ['Java, <script>', '***', 'Java, ...', 'Java; SQL', 'C_sharp'].forEach((valor) =>
+        expect(validar(competenciasValidas, valor)).toEqual({ competenciaInvalida: true }),
+      );
     });
   });
 });

@@ -15,6 +15,7 @@ const FORMATO_UF =
   /^(?:AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO)$/i;
 const FORMATO_TELEFONE = /^(?:\([1-9]{2}\) ?|[1-9]{2} ?)(?:9\d{4}|[2-5]\d{3})-?\d{4}$/;
 const FORMATO_LINKEDIN = /^(?:https?:\/\/)?(?:www\.)?linkedin\.com\/in\/[A-Za-z0-9-]{3,100}\/?$/;
+const FORMATO_COMPETENCIA = /^(?=.*[\p{L}\d])[\p{L}\d +#./-]+$/u;
 const FORMATO_CPF = /^(?:\d{11}|\d{3}\.\d{3}\.\d{3}-\d{2})$/;
 const FORMATO_CNPJ = /^(?:\d{14}|\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2})$/;
 export const FORMATO_CEP = /^(?:\d{8}|\d{5}-\d{3})$/;
@@ -71,7 +72,7 @@ export const tamanhoDaSenha: ValidatorFn = (controle) => {
     : null;
 };
 
-export const competenciasAte50: ValidatorFn = (controle) => {
+export const competenciasValidas: ValidatorFn = (controle) => {
   const texto = textoAparado(controle);
   if (!texto) {
     return null;
@@ -82,9 +83,13 @@ export const competenciasAte50: ValidatorFn = (controle) => {
     return { semCompetencia: true };
   }
 
-  return competencias.some((competencia) => competencia.length > TAMANHO_MAXIMO_COMPETENCIA)
-    ? { competenciaLonga: { maximo: TAMANHO_MAXIMO_COMPETENCIA } }
-    : null;
+  if (competencias.some((competencia) => competencia.length > TAMANHO_MAXIMO_COMPETENCIA)) {
+    return { competenciaLonga: { maximo: TAMANHO_MAXIMO_COMPETENCIA } };
+  }
+
+  return competencias.every((competencia) => FORMATO_COMPETENCIA.test(competencia))
+    ? null
+    : { competenciaInvalida: true };
 };
 
 function validadorDeFormato(formato: RegExp, chave: string): ValidatorFn {

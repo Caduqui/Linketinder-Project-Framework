@@ -251,6 +251,11 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
   com o frontend (spec `microservico`, tarefa 7).
 
 ### Modificado
+- Competências digitadas na tela de competências e no cadastro de vaga do Angular
+  validadas por regex, item a item (`competenciasValidas`, no lugar do
+  `competenciasAte50`): só letras, números, espaços e `+ # . / -`, com a mensagem abaixo
+  do campo; a tela de competências passou a mostrar o erro do campo (spec
+  `validacao-com-regex`, tarefa 5).
 - Cadastros de candidato, empresa, recrutador e vaga do Angular validam por regex o nome
   e o sobrenome do candidato, o nome da empresa e do recrutador, o país do candidato e
   da empresa e a cidade da vaga, com a mensagem abaixo do campo; os corpos enviados aos

@@ -68,6 +68,11 @@ describe('mensagemDeErro', () => {
       ],
       [
         'Competências',
+        { competenciaInvalida: true },
+        'Cada item do campo Competências deve ter só letras, números, espaços e os sinais + # . / -, como C++ ou UI/UX.',
+      ],
+      [
+        'Competências',
         { semCompetencia: true },
         'Informe ao menos uma competência no campo Competências.',
       ],
