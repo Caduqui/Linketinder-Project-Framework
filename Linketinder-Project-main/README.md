@@ -2,7 +2,7 @@ autor: Guilherme Lima Conte
 
 **Como executar:**
 
-O backend são cinco microsserviços Micronaut, em `microsservicos/`, e o site fica em `frontend/` (TypeScript + Vite) ou, na versão Angular, em `frontend-angular/` (seção [Frontend em Angular](#frontend-em-angular), no fim deste arquivo). O jeito mais simples de subir o backend é pelo Docker, na seção [Execução com Docker](#execução-com-docker), no fim deste arquivo; sem Docker, o passo a passo está em [Backend em microsserviços Micronaut](#backend-em-microsserviços-micronaut).
+O backend são cinco microsserviços Micronaut, em `microsservicos/`, e o site fica em `frontend/` (TypeScript + Vite) ou, na versão Angular, em `frontend-angular/` (seção [Frontend em Angular](#frontend-em-angular), no fim deste arquivo). Nos cadastros do Angular, o endereço é preenchido a partir do CEP pela API do ViaCEP (seção [Endereço pelo CEP com o ViaCEP](#endereço-pelo-cep-com-o-viacep)). O jeito mais simples de subir o backend é pelo Docker, na seção [Execução com Docker](#execução-com-docker), no fim deste arquivo; sem Docker, o passo a passo está em [Backend em microsserviços Micronaut](#backend-em-microsserviços-micronaut).
 
 As seções a seguir contam a evolução do projeto, mas o CLI e a API de servlets que várias delas descrevem foram substituídos pelos microsserviços.
 
@@ -568,6 +568,8 @@ Até o match, cada lado continua vendo só o que o Princípio do Anonimato permi
 
 Quem abre uma rota de outro perfil volta para a própria página inicial, e quem não está logado vai para o login do perfil da rota.
 
+Nos cadastros de candidato e de empresa, o Angular busca o endereço pelo CEP; o `frontend/` não tem essa busca (ver [Endereço pelo CEP com o ViaCEP](#endereço-pelo-cep-com-o-viacep)).
+
 ## Recursos utilizados
 
 - Angular 21 com componentes standalone, signals, formulários reativos, Router e `HttpClient`.
@@ -624,3 +626,37 @@ python3 -m http.server 8090
 Abra `http://localhost:8090`. Outra opção é colar o conteúdo do `openapi.yaml` no [Swagger Editor](https://editor.swagger.io).
 
 **Try it out:** os microsserviços só aceitam chamadas do navegador vindas de uma origem, a do frontend (`http://localhost:5173`). Vinda do Swagger UI na porta 8090, a chamada recebe `403`. Para testar pelo Swagger UI, suba os microsserviços com `LINKETINDER_FRONTEND_ORIGEM=http://localhost:8090` (no ambiente do `iniciar.sh` ou no `microsservicos/.env` do Docker); enquanto isso, o site fica bloqueado. Pelo `curl`, sem cabeçalho `Origin`, não há essa restrição.
+
+# Endereço pelo CEP com o ViaCEP
+
+Desafio CEP: nos cadastros de candidato e de empresa do **Angular** (`frontend-angular/`), o endereço é preenchido sozinho a partir do CEP, pela API REST pública do [ViaCEP](https://viacep.com.br/). Tudo acontece no navegador: nenhum microsserviço, rota ou tabela mudou. A spec e o plano estão em `docs/specs/endereco-por-cep/`.
+
+Como funciona:
+
+1. Abaixo do CEP, os cadastros mostram os campos **Endereço, Número, Bairro, Cidade e Estado**.
+2. Com o CEP em formato errado (por exemplo, `69921-00a`), a tela mostra `O campo CEP deve ter 8 dígitos, só os dígitos ou no formato 00000-000.` e nem consulta o ViaCEP.
+3. Com o formato certo (`75390-596` ou `75390596`), a tela consulta `https://viacep.com.br/ws/75390596/json/`, mostra `Buscando endereço...` e, com a resposta, preenche Endereço, Bairro, Cidade e Estado. Se o País estiver vazio, ele vira `Brasil`. O **Número** fica com a pessoa, porque o ViaCEP não o devolve.
+4. Com um CEP que não existe (por exemplo, `99999-999`), a tela mostra `CEP não encontrado. Confira o número digitado.` e não deixa enviar até o CEP ser corrigido.
+5. Se o ViaCEP estiver fora do ar ou demorar mais de 5 segundos, a tela avisa `Não foi possível consultar o CEP agora. Preencha o endereço manualmente.` e deixa enviar.
+
+Os campos de endereço servem para a pessoa conferir e continuam editáveis, mas **não são salvos**: o cadastro envia ao MS Usuários os mesmos campos de antes (o CEP e o país entre eles). O ViaCEP recebe só os 8 dígitos do CEP, sem nenhum outro dado de quem está se cadastrando.
+
+Exemplo (caso de uso da empresa CatchCat): o CEP `75390-596` preenche **Rua 1 A, Conjunto Sol Dourado, Trindade/GO**. O CEP `69921-000`, do caso de uso do candidato no enunciado, não existe no ViaCEP (conferido em 2026-12-15) e por isso é tratado como CEP inexistente.
+
+## Recursos utilizados
+
+- API REST do [ViaCEP](https://viacep.com.br/) (`GET /ws/{cep}/json/`), chamada pelo `HttpClient` do Angular, sem dependência nova.
+- RxJS (`switchMap` e `timeout`), para valer só o último CEP digitado e desistir depois de 5 segundos.
+
+## Como executar
+
+Como no [Frontend em Angular](#frontend-em-angular): `npm start` (ou `npm run start:spring`) em `frontend-angular/` e abrir `http://localhost:5173/cadastro/candidato` ou `/cadastro/empresa`. A busca precisa de internet; os microsserviços só são necessários para concluir o cadastro.
+
+## Testes
+
+```bash
+cd frontend-angular
+npm test -- --watch=false
+```
+
+Os testes cobrem a consulta ao ViaCEP (URL, CEP encontrado, inexistente, falha de rede e tempo limite) e a regra do formulário (preenchimento, país, bloqueio do envio e descarte da consulta anterior), sem rede e sem backend. As telas são conferidas à mão no navegador.

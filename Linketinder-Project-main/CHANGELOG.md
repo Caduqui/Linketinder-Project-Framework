@@ -236,6 +236,9 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
   com o frontend (spec `microservico`, tarefa 7).
 
 ### Modificado
+- Documentação da busca de endereço por CEP no `AGENTS.md` (status, estrutura, regras,
+  anonimato, execução, testes e convenção do `getExterno`) e no `README.md`, com a seção
+  "Endereço pelo CEP com o ViaCEP" (spec `endereco-por-cep`, tarefa 5).
 - `AGENTS.md`, `README.md` e a spec passam a descrever o frontend Angular em
   `frontend-angular/` (spec `frontend-angular`, tarefa 16).
 - O Kafka do compose ganhou um segundo listener, `kafka:29092`, para os
