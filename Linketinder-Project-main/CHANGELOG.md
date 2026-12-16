@@ -27,6 +27,9 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 - Sincronização da documentação do microsserviço com o estado atual do código e do repositório, incluindo `AGENTS.md`, `docs/specs/microservico/spec.md` e `docs/specs/microservico/plano.md` (revisão de 2026-10-13).
 
 ### Adicionado
+- Campos de endereço (endereço, número, bairro, cidade e estado) preenchidos pelo CEP no
+  cadastro de candidato do Angular, pelo componente `CamposDeEndereco`, sem mudar o que é
+  enviado ao MS Usuários (spec `endereco-por-cep`, tarefa 3).
 - Busca de endereço pelo CEP nos formulários do Angular (`BuscaDeEnderecoPorCep`), que
   preenche endereço, bairro, cidade e estado, põe `Brasil` no país vazio, vale só para o
   último CEP digitado e bloqueia o envio durante a busca ou com CEP inexistente

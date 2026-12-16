@@ -1,0 +1,42 @@
+<small
+  role="status"
+  [id]="prefixo() + '-busca-do-cep'"
+  [class.erro-de-campo]="situacao() === 'naoEncontrado'"
+>
+  {{ mensagem() }}
+</small>
+
+<label [for]="prefixo() + '-logradouro'">Endereço</label>
+<input
+  type="text"
+  [id]="prefixo() + '-logradouro'"
+  [formControl]="grupo().controls.logradouro"
+  autocomplete="address-line1"
+/>
+
+<label [for]="prefixo() + '-numero'">Número</label>
+<input type="text" [id]="prefixo() + '-numero'" [formControl]="grupo().controls.numero" />
+
+<label [for]="prefixo() + '-bairro'">Bairro</label>
+<input
+  type="text"
+  [id]="prefixo() + '-bairro'"
+  [formControl]="grupo().controls.bairro"
+  autocomplete="address-level3"
+/>
+
+<label [for]="prefixo() + '-cidade'">Cidade</label>
+<input
+  type="text"
+  [id]="prefixo() + '-cidade'"
+  [formControl]="grupo().controls.cidade"
+  autocomplete="address-level2"
+/>
+
+<label [for]="prefixo() + '-estado'">Estado</label>
+<input
+  type="text"
+  [id]="prefixo() + '-estado'"
+  [formControl]="grupo().controls.estado"
+  autocomplete="address-level1"
+/>

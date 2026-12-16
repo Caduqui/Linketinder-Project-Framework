@@ -82,6 +82,12 @@
         placeholder="00000-000"
       />
       <app-erro-de-campo [controle]="form.controls.cep" campo="CEP" id="erro-candidato-cep" />
+      <app-campos-de-endereco
+        [grupo]="endereco"
+        prefixo="candidato"
+        [situacao]="buscaDeEndereco.situacao()"
+        [mensagem]="buscaDeEndereco.mensagem()"
+      />
 
       <label for="candidato-descricao">Descrição</label>
       <textarea
@@ -119,7 +125,9 @@
       />
       <app-erro-de-campo [controle]="form.controls.senha" campo="Senha" id="erro-candidato-senha" />
 
-      <button type="submit" [disabled]="enviando()">Cadastrar candidato</button>
+      <button type="submit" [disabled]="enviando() || buscaDeEndereco.bloqueiaEnvio()">
+        Cadastrar candidato
+      </button>
     </form>
 
     <p class="alternar-acesso">Já tem uma conta? <a routerLink="/login/candidato">Entrar</a></p>
