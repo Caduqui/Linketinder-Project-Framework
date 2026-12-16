@@ -27,6 +27,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 - Sincronização da documentação do microsserviço com o estado atual do código e do repositório, incluindo `AGENTS.md`, `docs/specs/microservico/spec.md` e `docs/specs/microservico/plano.md` (revisão de 2026-10-13).
 
 ### Adicionado
+- Busca de endereço pelo CEP nos formulários do Angular (`BuscaDeEnderecoPorCep`), que
+  preenche endereço, bairro, cidade e estado, põe `Brasil` no país vazio, vale só para o
+  último CEP digitado e bloqueia o envio durante a busca ou com CEP inexistente
+  (spec `endereco-por-cep`, tarefa 2).
 - Consulta ao ViaCEP no Angular (`CepApi`), que classifica o CEP em encontrado, não
   encontrado ou serviço indisponível, com tempo limite de 5 segundos; o `ClienteApi`
   ganhou o `getExterno` e o ambiente, o `urlViaCep` (spec `endereco-por-cep`, tarefa 1).
