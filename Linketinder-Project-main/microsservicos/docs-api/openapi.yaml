@@ -1,0 +1,955 @@
+openapi: 3.0.3
+
+info:
+  title: Linketinder — APIs dos microsserviços
+  version: 1.0.0
+  description: |
+    Contrato das APIs REST dos quatro microsserviços (MS) Micronaut do Linketinder, em um só arquivo.
+    O MS E-mails (porta 8085) não aparece aqui porque não tem rotas: ele só consome o tópico Kafka `vagas-criadas`.
+
+    **Bases das URLs.** Cada MS roda na própria porta. Em `servers` estão as quatro bases, e cada rota
+    declara o servidor do MS a que pertence, então o "Try it out" envia a requisição para a porta certa.
+    As portas são as mesmas rodando pelo Gradle (`iniciar.sh`) ou pelo `docker compose`.
+
+    **Corpo e respostas.** Toda requisição com corpo usa `Content-Type: application/json`, e toda resposta,
+    inclusive as de erro, é JSON. Os IDs na URL são inteiros.
+
+    **Erros.** Todo erro tem o corpo `{"erro": "<mensagem>"}`:
+
+    | Status | Quando |
+    |---|---|
+    | 400 | Regra de negócio violada, campo obrigatório ausente, formato inválido, ID da URL que não é número, corpo vazio ou JSON inválido |
+    | 401 | E-mail ou senha inválidos no login |
+    | 403 | Origem não permitida pelo CORS (`Origem não permitida`) |
+    | 404 | Recurso ou rota não encontrados |
+    | 405 | Método não suportado na rota, com o cabeçalho `Allow` |
+    | 409 | Cadastro repetido (e-mail, CPF ou CNPJ já usados; competência já cadastrada) |
+    | 415 | Corpo que não é JSON |
+    | 500 | Falha no banco de dados ou erro interno |
+
+    **CORS.** Os MS só aceitam a origem do frontend (`http://localhost:5173` por padrão, ou o valor de
+    `LINKETINDER_FRONTEND_ORIGEM`). Requisições feitas pelo navegador a partir de outra origem recebem 403.
+
+    **Autenticação.** Não há sessão, token nem cookie: nenhuma rota exige login. O `POST /login` só confere
+    as credenciais, e quem está logado fica guardado no frontend.
+
+    **Anonimato.** As rotas de vaga devolvem a empresa dona da vaga; quem esconde a empresa do candidato
+    até o match são as telas do frontend. Nenhuma resposta traz senha, e as do recrutador não trazem CPF
+    nem data de nascimento.
+  contact:
+    name: Guilherme Lima Conte
+
+servers:
+  - url: http://localhost:8081
+    description: MS Usuários — candidatos, empresas, recrutadores e login
+  - url: http://localhost:8082
+    description: MS Competências — catálogo e competências do candidato
+  - url: http://localhost:8083
+    description: MS Vagas — CRUD de vagas
+  - url: http://localhost:8084
+    description: MS Curtidas — curtidas e match
+
+tags:
+  - name: Login
+    description: MS Usuários (8081). Autenticação dos três perfis.
+  - name: Candidatos
+    description: MS Usuários (8081). Cadastro de candidato.
+  - name: Empresas
+    description: MS Usuários (8081). Cadastro de empresa.
+  - name: Recrutadores
+    description: MS Usuários (8081). Recrutadores de uma empresa e as vagas atribuídas a cada um.
+  - name: Competências
+    description: MS Competências (8082). CRUD do catálogo de competências e inserção de competências no candidato.
+  - name: Vagas
+    description: MS Vagas (8083). CRUD de vagas. Cada vaga cadastrada é publicada no tópico Kafka `vagas-criadas`.
+  - name: Curtidas
+    description: MS Curtidas (8084). Curtidas do candidato, da empresa e do recrutador, e criação do match.
+
+paths:
+
+  # ───────────────────────────── MS Usuários (8081) ─────────────────────────────
+
+  /login:
+    servers:
+      - url: http://localhost:8081
+        description: MS Usuários
+    post:
+      tags: [Login]
+      summary: Autentica um candidato, uma empresa ou um recrutador
+      operationId: entrar
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginEntrada' }
+            example: { tipo: empresa, email: contato@pastelsoft.com, senha: pastel123 }
+      responses:
+        '200':
+          description: Credenciais corretas. O corpo é o que o frontend guarda na sessão.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UsuarioLogado' }
+              examples:
+                empresa:
+                  value: { tipo: empresa, id: 6, nome: Pastelsoft }
+                recrutador:
+                  value: { tipo: recrutador, id: 3, nome: Pastelzinho Frito, idEmpresa: 6 }
+        '400': { $ref: '#/components/responses/RequisicaoInvalida' }
+        '401':
+          description: E-mail ou senha inválidos (ou e-mail de outro tipo de usuário).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Erro' }
+              example: { erro: E-mail ou senha inválidos }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+
+  /candidatos:
+    servers:
+      - url: http://localhost:8081
+        description: MS Usuários
+    get:
+      tags: [Candidatos]
+      summary: Lista os candidatos
+      operationId: listarCandidatos
+      responses:
+        '200':
+          description: Todos os candidatos, com as competências de cada um.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Candidato' }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+    post:
+      tags: [Candidatos]
+      summary: Cadastra um candidato
+      operationId: cadastrarCandidato
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CandidatoEntrada' }
+      responses:
+        '201':
+          description: Candidato cadastrado, ainda sem competências.
+          headers:
+            Location: { $ref: '#/components/headers/Location' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Candidato' }
+        '400': { $ref: '#/components/responses/RequisicaoInvalida' }
+        '409': { $ref: '#/components/responses/CadastroRepetido' }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+
+  /candidatos/{id}:
+    servers:
+      - url: http://localhost:8081
+        description: MS Usuários
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Candidatos]
+      summary: Busca um candidato
+      operationId: buscarCandidato
+      responses:
+        '200':
+          description: O candidato.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Candidato' }
+        '400': { $ref: '#/components/responses/RequisicaoInvalida' }
+        '404': { $ref: '#/components/responses/NaoEncontrado' }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+    put:
+      tags: [Candidatos]
+      summary: Atualiza um candidato
+      description: Substitui todos os dados do candidato, inclusive a senha. As competências não mudam por esta rota.
+      operationId: atualizarCandidato
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CandidatoEntrada' }
+      responses:
+        '200':
+          description: Candidato atualizado.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Candidato' }
+        '400': { $ref: '#/components/responses/RequisicaoInvalida' }
+        '404': { $ref: '#/components/responses/NaoEncontrado' }
+        '409': { $ref: '#/components/responses/CadastroRepetido' }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+    delete:
+      tags: [Candidatos]
+      summary: Exclui um candidato
+      description: Exclui também as competências, curtidas e matches do candidato.
+      operationId: excluirCandidato
+      responses:
+        '204': { description: Candidato excluído. }
+        '400': { $ref: '#/components/responses/RequisicaoInvalida' }
+        '404': { $ref: '#/components/responses/NaoEncontrado' }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+
+  /empresas:
+    servers:
+      - url: http://localhost:8081
+        description: MS Usuários
+    get:
+      tags: [Empresas]
+      summary: Lista as empresas
+      operationId: listarEmpresas
+      responses:
+        '200':
+          description: Todas as empresas.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Empresa' }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+    post:
+      tags: [Empresas]
+      summary: Cadastra uma empresa
+      operationId: cadastrarEmpresa
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EmpresaEntrada' }
+      responses:
+        '201':
+          description: Empresa cadastrada.
+          headers:
+            Location: { $ref: '#/components/headers/Location' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Empresa' }
+        '400': { $ref: '#/components/responses/RequisicaoInvalida' }
+        '409': { $ref: '#/components/responses/CadastroRepetido' }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+
+  /empresas/{id}:
+    servers:
+      - url: http://localhost:8081
+        description: MS Usuários
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Empresas]
+      summary: Busca uma empresa
+      operationId: buscarEmpresa
+      responses:
+        '200':
+          description: A empresa.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Empresa' }
+        '400': { $ref: '#/components/responses/RequisicaoInvalida' }
+        '404': { $ref: '#/components/responses/NaoEncontrado' }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+    put:
+      tags: [Empresas]
+      summary: Atualiza uma empresa
+      description: Substitui todos os dados da empresa, inclusive a senha.
+      operationId: atualizarEmpresa
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EmpresaEntrada' }
+      responses:
+        '200':
+          description: Empresa atualizada.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Empresa' }
+        '400': { $ref: '#/components/responses/RequisicaoInvalida' }
+        '404': { $ref: '#/components/responses/NaoEncontrado' }
+        '409': { $ref: '#/components/responses/CadastroRepetido' }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+    delete:
+      tags: [Empresas]
+      summary: Exclui uma empresa
+      description: Recusada com 400 se a empresa ainda tiver vagas ou recrutadores cadastrados.
+      operationId: excluirEmpresa
+      responses:
+        '204': { description: Empresa excluída. }
+        '400':
+          description: ID inválido, ou a empresa ainda tem vagas ou recrutadores.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Erro' }
+              example: { erro: Não é possível excluir a empresa porque ela possui vagas cadastradas }
+        '404': { $ref: '#/components/responses/NaoEncontrado' }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+
+  /recrutadores:
+    servers:
+      - url: http://localhost:8081
+        description: MS Usuários
+    get:
+      tags: [Recrutadores]
+      summary: Lista os recrutadores de uma empresa
+      operationId: listarRecrutadores
+      parameters:
+        - name: idEmpresa
+          in: query
+          required: true
+          description: ID da empresa dona dos recrutadores.
+          schema: { type: integer, example: 6 }
+      responses:
+        '200':
+          description: Os recrutadores da empresa.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Recrutador' }
+        '400': { $ref: '#/components/responses/RequisicaoInvalida' }
+        '404': { $ref: '#/components/responses/NaoEncontrado' }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+    post:
+      tags: [Recrutadores]
+      summary: Cadastra um recrutador na empresa
+      description: E-mail ou CPF já usados por outro recrutador são recusados com 400 (`Já existe um recrutador com esses dados`).
+      operationId: cadastrarRecrutador
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/RecrutadorEntrada'
+                - type: object
+                  required: [idEmpresa]
+                  properties:
+                    idEmpresa: { type: integer, example: 6 }
+      responses:
+        '201':
+          description: Recrutador cadastrado.
+          headers:
+            Location: { $ref: '#/components/headers/Location' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Recrutador' }
+        '400': { $ref: '#/components/responses/RequisicaoInvalida' }
+        '404': { $ref: '#/components/responses/NaoEncontrado' }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+
+  /recrutadores/{id}:
+    servers:
+      - url: http://localhost:8081
+        description: MS Usuários
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    put:
+      tags: [Recrutadores]
+      summary: Atualiza um recrutador
+      description: Substitui todos os dados do recrutador. A empresa não muda.
+      operationId: atualizarRecrutador
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RecrutadorEntrada' }
+      responses:
+        '200':
+          description: Recrutador atualizado.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Recrutador' }
+        '400': { $ref: '#/components/responses/RequisicaoInvalida' }
+        '404': { $ref: '#/components/responses/NaoEncontrado' }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+    delete:
+      tags: [Recrutadores]
+      summary: Exclui um recrutador
+      description: Exclui também as atribuições e as curtidas dele; os matches que ele fechou continuam, sem o recrutador.
+      operationId: excluirRecrutador
+      responses:
+        '204': { description: Recrutador excluído. }
+        '400': { $ref: '#/components/responses/RequisicaoInvalida' }
+        '404': { $ref: '#/components/responses/NaoEncontrado' }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+
+  /recrutadores/{id}/vagas:
+    servers:
+      - url: http://localhost:8081
+        description: MS Usuários
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Recrutadores]
+      summary: Lista as vagas atribuídas ao recrutador
+      operationId: listarVagasDoRecrutador
+      responses:
+        '200':
+          description: As vagas atribuídas.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Vaga' }
+        '400': { $ref: '#/components/responses/RequisicaoInvalida' }
+        '404': { $ref: '#/components/responses/NaoEncontrado' }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+    post:
+      tags: [Recrutadores]
+      summary: Atribui uma vaga ao recrutador
+      description: A vaga precisa ser da empresa do recrutador. Atribuir de novo uma vaga já atribuída não dá erro.
+      operationId: atribuirVaga
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AtribuicaoDeVaga' }
+      responses:
+        '201':
+          description: Vaga atribuída. O corpo é a lista atualizada de vagas do recrutador.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Vaga' }
+        '400': { $ref: '#/components/responses/RequisicaoInvalida' }
+        '404': { $ref: '#/components/responses/NaoEncontrado' }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+
+  /recrutadores/{id}/vagas/{idVaga}:
+    servers:
+      - url: http://localhost:8081
+        description: MS Usuários
+    parameters:
+      - $ref: '#/components/parameters/Id'
+      - name: idVaga
+        in: path
+        required: true
+        schema: { type: integer, example: 4 }
+    delete:
+      tags: [Recrutadores]
+      summary: Remove a atribuição de uma vaga ao recrutador
+      description: Os matches dessa vaga feitos pelo recrutador continuam existindo, sem o recrutador.
+      operationId: removerVagaDoRecrutador
+      responses:
+        '204': { description: Atribuição removida. }
+        '400':
+          description: ID inválido, vaga de outra empresa ou vaga não atribuída ao recrutador.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Erro' }
+              example: { erro: A vaga não está atribuída ao recrutador }
+        '404': { $ref: '#/components/responses/NaoEncontrado' }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+
+  # ─────────────────────────── MS Competências (8082) ───────────────────────────
+
+  /competencias:
+    servers:
+      - url: http://localhost:8082
+        description: MS Competências
+    get:
+      tags: [Competências]
+      summary: Lista o catálogo de competências
+      operationId: listarCompetencias
+      responses:
+        '200':
+          description: Todas as competências cadastradas.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Competencia' }
+              example:
+                - { id: 1, nome: Groovy }
+                - { id: 2, nome: Angular }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+    post:
+      tags: [Competências]
+      summary: Insere competências no candidato
+      description: |
+        Soma as competências informadas às que o candidato já tem. Nomes são comparados sem diferenciar
+        maiúsculas e minúsculas; os que não existem no catálogo são criados nele. Itens vazios e repetidos
+        são ignorados, mas a lista precisa ter ao menos um nome válido.
+      operationId: inserirCompetenciasNoCandidato
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CompetenciasDoCandidatoEntrada' }
+      responses:
+        '201':
+          description: Competências inseridas. O corpo é o candidato com todas as competências dele.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Candidato' }
+        '400': { $ref: '#/components/responses/RequisicaoInvalida' }
+        '404': { $ref: '#/components/responses/NaoEncontrado' }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+
+  /competencias/catalogo:
+    servers:
+      - url: http://localhost:8082
+        description: MS Competências
+    post:
+      tags: [Competências]
+      summary: Cadastra uma competência no catálogo
+      operationId: cadastrarCompetencia
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CompetenciaEntrada' }
+      responses:
+        '201':
+          description: Competência cadastrada.
+          headers:
+            Location:
+              description: '`/competencias/{id}`. Não há rota GET para uma competência só: use a listagem.'
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Competencia' }
+        '400': { $ref: '#/components/responses/RequisicaoInvalida' }
+        '409':
+          description: Já existe uma competência com esse nome (sem diferenciar maiúsculas e minúsculas).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Erro' }
+              example: { erro: Essa competência já está cadastrada }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+
+  /competencias/{id}:
+    servers:
+      - url: http://localhost:8082
+        description: MS Competências
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    put:
+      tags: [Competências]
+      summary: Renomeia uma competência
+      operationId: renomearCompetencia
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CompetenciaEntrada' }
+      responses:
+        '200':
+          description: Competência renomeada.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Competencia' }
+        '400': { $ref: '#/components/responses/RequisicaoInvalida' }
+        '404': { $ref: '#/components/responses/NaoEncontrado' }
+        '409':
+          description: Outra competência já tem esse nome.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Erro' }
+              example: { erro: Essa competência já está cadastrada }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+    delete:
+      tags: [Competências]
+      summary: Exclui uma competência do catálogo
+      description: Recusada com 400 se a competência estiver ligada a algum candidato ou vaga.
+      operationId: excluirCompetencia
+      responses:
+        '204': { description: Competência excluída. }
+        '400':
+          description: ID inválido ou competência em uso.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Erro' }
+              example: { erro: Não é possível excluir a competência porque ela está relacionada a algum candidato ou vaga }
+        '404': { $ref: '#/components/responses/NaoEncontrado' }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+
+  # ────────────────────────────── MS Vagas (8083) ───────────────────────────────
+
+  /vagas:
+    servers:
+      - url: http://localhost:8083
+        description: MS Vagas
+    get:
+      tags: [Vagas]
+      summary: Lista as vagas
+      operationId: listarVagas
+      parameters:
+        - name: idEmpresa
+          in: query
+          required: false
+          description: Quando informado, lista só as vagas dessa empresa.
+          schema: { type: integer, example: 6 }
+      responses:
+        '200':
+          description: As vagas, com a empresa e as competências de cada uma.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Vaga' }
+        '400': { $ref: '#/components/responses/RequisicaoInvalida' }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+    post:
+      tags: [Vagas]
+      summary: Cadastra uma vaga
+      description: |
+        As competências que não existem no catálogo são criadas nele. Depois do cadastro, a vaga é
+        publicada no tópico Kafka `vagas-criadas`, e o MS E-mails avisa os candidatos por e-mail.
+      operationId: cadastrarVaga
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/VagaEntrada'
+                - type: object
+                  required: [idEmpresa]
+                  properties:
+                    idEmpresa: { type: integer, example: 6 }
+      responses:
+        '201':
+          description: Vaga cadastrada.
+          headers:
+            Location: { $ref: '#/components/headers/Location' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Vaga' }
+        '400':
+          description: Campo obrigatório ausente, corpo inválido ou empresa inexistente.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Erro' }
+              example: { erro: Empresa 99 não encontrada }
+        '500':
+          description: Falha no banco, inclusive valor maior que a coluna (como `estado` com mais de 2 letras), que a vaga não valida antes.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Erro' }
+              example: { erro: Erro ao acessar o banco de dados }
+
+  /vagas/{id}:
+    servers:
+      - url: http://localhost:8083
+        description: MS Vagas
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Vagas]
+      summary: Busca uma vaga
+      operationId: buscarVaga
+      responses:
+        '200':
+          description: A vaga.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Vaga' }
+        '400': { $ref: '#/components/responses/RequisicaoInvalida' }
+        '404': { $ref: '#/components/responses/NaoEncontrado' }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+    put:
+      tags: [Vagas]
+      summary: Atualiza uma vaga
+      description: Substitui os dados e a lista de competências da vaga. A empresa não muda e a vaga não é publicada de novo no Kafka.
+      operationId: atualizarVaga
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/VagaEntrada' }
+      responses:
+        '200':
+          description: Vaga atualizada.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Vaga' }
+        '400': { $ref: '#/components/responses/RequisicaoInvalida' }
+        '404': { $ref: '#/components/responses/NaoEncontrado' }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+    delete:
+      tags: [Vagas]
+      summary: Exclui uma vaga
+      description: Exclui também as competências, curtidas, matches e atribuições a recrutadores da vaga.
+      operationId: excluirVaga
+      responses:
+        '204': { description: Vaga excluída. }
+        '400': { $ref: '#/components/responses/RequisicaoInvalida' }
+        '404': { $ref: '#/components/responses/NaoEncontrado' }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+
+  # ───────────────────────────── MS Curtidas (8084) ─────────────────────────────
+
+  /curtidas:
+    servers:
+      - url: http://localhost:8084
+        description: MS Curtidas
+    post:
+      tags: [Curtidas]
+      summary: Registra uma curtida e cria o match se ela for recíproca
+      description: |
+        - `candidato`: o candidato curte a vaga.
+        - `empresa`: a empresa curte o candidato para uma vaga dela (`idEmpresa` obrigatório).
+        - `recrutador`: o recrutador curte o candidato para uma vaga atribuída a ele (`idRecrutador` obrigatório).
+
+        Curtir de novo não dá erro. Quando o candidato curtiu a vaga e a empresa ou um recrutador dela curtiu o
+        candidato para a mesma vaga, o match é criado e `match` volta `true`.
+      operationId: curtir
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CurtidaEntrada' }
+            examples:
+              candidato:
+                value: { tipo: candidato, idCandidato: 1, idVaga: 4 }
+              empresa:
+                value: { tipo: empresa, idCandidato: 1, idVaga: 4, idEmpresa: 6 }
+              recrutador:
+                value: { tipo: recrutador, idCandidato: 1, idVaga: 4, idRecrutador: 3 }
+      responses:
+        '201':
+          description: Curtida registrada.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ResultadoDaCurtida' }
+        '400': { $ref: '#/components/responses/RequisicaoInvalida' }
+        '404': { $ref: '#/components/responses/NaoEncontrado' }
+        '500': { $ref: '#/components/responses/ErroInterno' }
+
+components:
+
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      description: ID numérico do recurso.
+      schema: { type: integer, example: 1 }
+
+  headers:
+    Location:
+      description: Caminho do recurso criado, como `/vagas/7`.
+      schema: { type: string }
+
+  responses:
+    RequisicaoInvalida:
+      description: Regra de negócio violada, campo obrigatório ausente, formato inválido, ID da URL que não é número ou corpo inválido.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Erro' }
+          example: { erro: "O campo 'nome' é obrigatório" }
+    NaoEncontrado:
+      description: Recurso não encontrado.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Erro' }
+          example: { erro: Vaga 99 não encontrada }
+    CadastroRepetido:
+      description: E-mail, CPF ou CNPJ já usados por outro cadastro.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Erro' }
+          example: { erro: Já existe um cadastro com esses dados }
+    ErroInterno:
+      description: Falha no banco de dados ou erro interno.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Erro' }
+          example: { erro: Erro ao acessar o banco de dados }
+
+  schemas:
+
+    Erro:
+      type: object
+      required: [erro]
+      properties:
+        erro: { type: string, example: "O campo 'email' deve ser um e-mail válido, como nome@example.com" }
+
+    LoginEntrada:
+      type: object
+      required: [tipo, email, senha]
+      properties:
+        tipo: { type: string, enum: [candidato, empresa, recrutador] }
+        email: { type: string, format: email }
+        senha: { type: string, format: password }
+
+    UsuarioLogado:
+      type: object
+      required: [tipo, id, nome]
+      properties:
+        tipo: { type: string, enum: [candidato, empresa, recrutador] }
+        id: { type: integer }
+        nome: { type: string }
+        idEmpresa:
+          type: integer
+          description: Só para o recrutador.
+
+    CandidatoEntrada:
+      type: object
+      required: [nome, sobrenome, dataNascimento, email, cpf, pais, cep, senha]
+      properties:
+        nome: { type: string, maxLength: 50, example: Ana }
+        sobrenome: { type: string, maxLength: 50, example: Souza }
+        dataNascimento: { type: string, format: date, description: 'AAAA-MM-DD, não pode ser futura.', example: '1998-04-12' }
+        email: { type: string, format: email, maxLength: 200, example: ana@example.com }
+        cpf: { type: string, pattern: '^(\d{11}|\d{3}\.\d{3}\.\d{3}-\d{2})$', example: 123.456.789-09 }
+        pais: { type: string, maxLength: 100, example: Brasil }
+        cep: { type: string, pattern: '^(\d{8}|\d{5}-\d{3})$', example: 01310-100 }
+        descricao: { type: string, maxLength: 500, example: Desenvolvedora back-end }
+        formacao: { type: string, maxLength: 100, example: Ciência da Computação }
+        senha: { type: string, format: password, minLength: 6, maxLength: 50, example: segredo1 }
+
+    Candidato:
+      type: object
+      properties:
+        id: { type: integer, example: 1 }
+        nome: { type: string, example: Ana }
+        sobrenome: { type: string, example: Souza }
+        dataNascimento: { type: string, format: date, example: '1998-04-12' }
+        email: { type: string, format: email, example: ana@example.com }
+        cpf: { type: string, example: 123.456.789-09 }
+        pais: { type: string, example: Brasil }
+        cep: { type: string, example: 01310-100 }
+        descricao: { type: string, example: Desenvolvedora back-end }
+        formacao: { type: string, example: Ciência da Computação }
+        competencias:
+          type: array
+          items: { type: string }
+          example: [Groovy, Angular]
+
+    EmpresaEntrada:
+      type: object
+      required: [nome, email, cnpj, pais, cep, senha]
+      properties:
+        nome: { type: string, maxLength: 100, example: Pastelsoft }
+        email: { type: string, format: email, maxLength: 200, example: contato@pastelsoft.com }
+        cnpj: { type: string, pattern: '^(\d{14}|\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2})$', example: 12.345.678/0001-90 }
+        pais: { type: string, maxLength: 100, example: Brasil }
+        cep: { type: string, pattern: '^(\d{8}|\d{5}-\d{3})$', example: 30130-010 }
+        descricao: { type: string, maxLength: 500, example: Software com recheio }
+        senha: { type: string, format: password, minLength: 6, maxLength: 50, example: pastel123 }
+
+    Empresa:
+      type: object
+      properties:
+        id: { type: integer, example: 6 }
+        nome: { type: string, example: Pastelsoft }
+        email: { type: string, format: email, example: contato@pastelsoft.com }
+        cnpj: { type: string, example: 12.345.678/0001-90 }
+        pais: { type: string, example: Brasil }
+        cep: { type: string, example: 30130-010 }
+        descricao: { type: string, example: Software com recheio }
+
+    RecrutadorEntrada:
+      type: object
+      required: [nome, area, email, cpf, dataNascimento, senha]
+      properties:
+        nome: { type: string, maxLength: 50, example: Pastelzinho Frito }
+        area:
+          type: string
+          enum: [TI, RH, Marketing, Segurança da Informação, Vendas, Financeiro, Outros]
+          example: TI
+        descricao: { type: string, maxLength: 500, example: Recruta para o time de back-end }
+        email: { type: string, format: email, maxLength: 200, example: pastelzinho@pastelsoft.com }
+        cpf: { type: string, pattern: '^(\d{11}|\d{3}\.\d{3}\.\d{3}-\d{2})$', example: '98765432100' }
+        dataNascimento: { type: string, format: date, description: 'AAAA-MM-DD, não pode ser futura.', example: '1990-01-20' }
+        senha: { type: string, format: password, minLength: 6, maxLength: 50, example: frito123 }
+
+    Recrutador:
+      type: object
+      description: O CPF, a data de nascimento e a senha não são devolvidos.
+      properties:
+        id: { type: integer, example: 3 }
+        nome: { type: string, example: Pastelzinho Frito }
+        area: { type: string, example: TI }
+        descricao: { type: string, example: Recruta para o time de back-end }
+        email: { type: string, format: email, example: pastelzinho@pastelsoft.com }
+        idEmpresa: { type: integer, example: 6 }
+
+    AtribuicaoDeVaga:
+      type: object
+      required: [idVaga]
+      properties:
+        idVaga: { type: integer, example: 4 }
+
+    CompetenciaEntrada:
+      type: object
+      required: [nome]
+      properties:
+        nome: { type: string, maxLength: 50, example: Micronaut }
+
+    Competencia:
+      type: object
+      properties:
+        id: { type: integer, example: 7 }
+        nome: { type: string, example: Micronaut }
+
+    CompetenciasDoCandidatoEntrada:
+      type: object
+      required: [idCandidato, competencias]
+      properties:
+        idCandidato: { type: integer, example: 1 }
+        competencias:
+          type: array
+          minItems: 1
+          items: { type: string, maxLength: 50 }
+          example: [Groovy, Micronaut]
+
+    VagaEntrada:
+      type: object
+      required: [nome, estado, cidade]
+      properties:
+        nome: { type: string, example: Desenvolvedor Groovy Pleno }
+        descricao: { type: string, example: Manutenção dos microsserviços de pedidos }
+        estado: { type: string, maxLength: 2, description: Sigla da UF. Não é validada pelo MS; valor maior que a coluna responde 500., example: MG }
+        cidade: { type: string, example: Belo Horizonte }
+        competencias:
+          type: array
+          description: Nomes das competências; vazios e repetidos são ignorados.
+          items: { type: string }
+          example: [Groovy, Micronaut, PostgreSQL]
+
+    Vaga:
+      type: object
+      properties:
+        id: { type: integer, example: 4 }
+        nome: { type: string, example: Desenvolvedor Groovy Pleno }
+        descricao: { type: string, example: Manutenção dos microsserviços de pedidos }
+        estado: { type: string, example: MG }
+        cidade: { type: string, example: Belo Horizonte }
+        empresa:
+          type: object
+          properties:
+            id: { type: integer, example: 6 }
+            nome: { type: string, example: Pastelsoft }
+        competencias:
+          type: array
+          items: { type: string }
+          example: [Groovy, Micronaut, PostgreSQL]
+
+    CurtidaEntrada:
+      type: object
+      required: [tipo, idCandidato, idVaga]
+      properties:
+        tipo: { type: string, enum: [candidato, empresa, recrutador] }
+        idCandidato: { type: integer, example: 1 }
+        idVaga: { type: integer, example: 4 }
+        idEmpresa:
+          type: integer
+          description: Obrigatório quando `tipo` é `empresa`; a vaga precisa ser dessa empresa.
+          example: 6
+        idRecrutador:
+          type: integer
+          description: Obrigatório quando `tipo` é `recrutador`; a vaga precisa estar atribuída a ele.
+          example: 3
+
+    ResultadoDaCurtida:
+      type: object
+      required: [match]
+      properties:
+        match:
+          type: boolean
+          description: '`true` quando a curtida completou um match.'
+          example: false
