@@ -4,10 +4,7 @@ import { FormGroup } from '@angular/forms';
  *
  * @author Guilherme Lima Conte
  */
-export function lerValoresAparados<F extends FormGroup>(
-  form: F,
-  camposSemAparar: readonly string[] = ['senha'],
-): ReturnType<F['getRawValue']> {
+export function lerValoresAparados<F extends FormGroup>(form: F, camposSemAparar: readonly string[] = ['senha']): ReturnType<F['getRawValue']> {
   const valores: Record<string, unknown> = form.getRawValue();
 
   return Object.fromEntries(

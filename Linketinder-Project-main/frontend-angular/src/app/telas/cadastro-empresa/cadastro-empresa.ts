@@ -19,8 +19,6 @@ import { lerValoresAparados } from '../../formularios/valores-do-formulario';
 import { SessaoService } from '../../sessao/sessao.service';
 
 /**
- * Cadastro de empresa, com os validadores do ValidadorDeCadastro (RN-12). Com o 201, abre a
- * sessão e vai para o cadastro de vaga.
  *
  * @author Guilherme Lima Conte
  */

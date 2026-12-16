@@ -11,8 +11,6 @@ import { juntarCompetenciasEscolhidas } from '../../regras/competencias-escolhid
 import { SessaoService } from '../../sessao/sessao.service';
 
 /**
- * Inserção de competências do candidato: catálogo em caixas de marcar e competências novas
- * digitadas, separadas por vírgula (RN-13). O corpo da resposta do POST é ignorado.
  *
  * @author Guilherme Lima Conte
  */
@@ -40,10 +38,7 @@ export class Competencias implements OnInit {
   });
 
   ngOnInit(): void {
-    this.competenciasApi
-      .listar()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
+    this.competenciasApi.listar().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: (competencias) => {
           competencias.forEach((competencia) =>
             this.form.controls.marcadas.addControl(
@@ -69,9 +64,7 @@ export class Competencias implements OnInit {
     }
 
     const marcadas = this.form.controls.marcadas.getRawValue();
-    const nomesMarcados = this.catalogo()
-      .filter((competencia) => marcadas[String(competencia.id)])
-      .map((competencia) => competencia.nome);
+    const nomesMarcados = this.catalogo().filter((competencia) => marcadas[String(competencia.id)]).map((competencia) => competencia.nome);
     const competencias = juntarCompetenciasEscolhidas(
       nomesMarcados,
       this.form.controls.digitadas.value,
@@ -86,10 +79,7 @@ export class Competencias implements OnInit {
     this.mensagens.limpar();
     this.enviando.set(true);
 
-    this.competenciasApi
-      .inserir(candidato.id, competencias)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
+    this.competenciasApi.inserir(candidato.id, competencias).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: () => {
           this.mensagens.mostrarDepoisDeNavegar('Competências inseridas');
           this.router.navigateByUrl('/candidato/perfil');

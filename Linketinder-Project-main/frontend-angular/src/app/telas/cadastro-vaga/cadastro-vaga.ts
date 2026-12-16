@@ -18,8 +18,6 @@ import { juntarCompetenciasEscolhidas } from '../../regras/competencias-escolhid
 import { SessaoService } from '../../sessao/sessao.service';
 
 /**
- * Cadastro de vaga da empresa logada (RN-16, P-07). O estado vai em maiúsculas e as competências
- * vão separadas, aparadas e sem repetidas. A publicação no Kafka continua com o MS Vagas.
  *
  * @author Guilherme Lima Conte
  */
