@@ -22,6 +22,8 @@ Depois veio o **desafio Docker**, **sem spec**, no branch `feature/docker`: cada
 
 Depois veio o **desafio Angular**, na feature `frontend-angular` (spec e plano em `docs/specs/frontend-angular/`), no branch `feature/angular`: um **segundo frontend**, em **Angular 21**, na pasta `frontend-angular/`, com paridade completa com o `frontend/` (home, login dos três perfis, cadastros, competências, fila de vagas, cadastro de vaga, fila de candidatos da vaga e recrutadores) e as telas do desafio: perfil do candidato com a lista de vagas e perfil da empresa com as vagas, a lista anônima de candidatos e o gráfico de competências. Ele chama os mesmos MS, com o mesmo contrato, e tem o modo `spring`. O `frontend/` continua como estava e os dois disputam a porta 5173: rode um de cada vez. Nenhum MS, schema ou script de banco mudou.
 
+Depois veio o **desafio Swagger**, no branch `feature/swagger`: a documentação OpenAPI 3 das APIs dos quatro MS Micronaut com rotas, em um só arquivo, `microsservicos/docs-api/openapi.yaml`, escrito à mão a partir dos controllers, com um `index.html` que mostra o arquivo no Swagger UI (por CDN). Nenhum MS, rota, dependência ou regra de negócio mudou; os MS Spring e o MS E-mails ficaram fora (ver [Documentação das APIs](#documentação-das-apis-desafio-swagger)).
+
 Qualquer mudança nova deve ser refletida aqui, na spec da feature (quando houver) e no `CHANGELOG.md` antes de fechar a tarefa.
 
 ## Visão geral
@@ -72,6 +74,7 @@ microsservicos/
                        (8081 a 8085), tudo preso a 127.0.0.1; lê a senha do banco de microsservicos/.env
   iniciar.sh           sobe os cinco MS Micronaut juntos (lê a senha do banco de microsservicos/.env ou pergunta)
   Jenkinsfile          pipeline dos testes unitários (ver Como testar)
+  docs-api/            openapi.yaml (contrato OpenAPI 3 dos MS 8081 a 8084) e index.html (Swagger UI por CDN)
   ms-usuarios/ (8081)  ms-competencias/ (8082)  ms-vagas/ (8083)  ms-curtidas/ (8084)  ms-emails/ (8085)
     cada um com:
       build.gradle, settings.gradle, gradle.properties (micronautVersion), gradlew*, .gitignore
@@ -416,6 +419,12 @@ docker compose down -v           # idem, apagando o volume do banco (a próxima 
 - **Variáveis:** o compose fixa as de banco, Kafka e SMTP de cada MS e `MICRONAUT_SERVER_HOST=0.0.0.0`, para o Netty atender pela rede do container. O fuso dos MS vem de `TZ`, com padrão `America/Sao_Paulo` e trocável por `LINKETINDER_FUSO_HORARIO` no `.env` — sem isso o container usa UTC, e o horário do e-mail de vaga nova (gerado pelo MS Vagas) sai em UTC. `LINKETINDER_FRONTEND_ORIGEM` e `LINKETINDER_EMAIL_REMETENTE` também podem vir do `.env`; o padrão é o mesmo de fora do Docker.
 - **Frontend:** `npm run dev` em `frontend/`, como sempre, sem mudança no `http.ts`; ou `npm start` em `frontend-angular/`. Nenhum dos dois vai para o Docker.
 - **Conflito de portas:** o compose inteiro e o `iniciar.sh` usam as portas 8081 a 8085; rode um ou outro. Os MS Spring não estão no compose.
+
+### Documentação das APIs (desafio Swagger)
+
+- O contrato fica em `microsservicos/docs-api/openapi.yaml` (OpenAPI 3.0.3). `servers` lista as bases `http://localhost:8081` a `8084`, e cada rota repete o `servers` do MS dela, para o "Try it out" ir à porta certa. As tags separam Login, Candidatos, Empresas e Recrutadores (MS Usuários), Competências, Vagas e Curtidas.
+- **Ele é escrito à mão:** não há `micronaut-openapi` nem anotação nos controllers. Toda mudança de rota, campo, validação, status ou mensagem de erro de um MS precisa ser repetida no `openapi.yaml`, junto com o contrato do `README.md`.
+- Para ver: `python3 -m http.server 8090` em `microsservicos/docs-api/` e abrir `http://localhost:8090`. O "Try it out" recebe `403` do CORS, a menos que os MS subam com `LINKETINDER_FRONTEND_ORIGEM=http://localhost:8090`.
 
 ## Como testar
 

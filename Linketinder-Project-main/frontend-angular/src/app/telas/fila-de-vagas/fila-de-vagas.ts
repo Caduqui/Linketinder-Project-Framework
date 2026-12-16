@@ -14,8 +14,6 @@ import { SessaoService } from '../../sessao/sessao.service';
 type VagaNaFila = ComAfinidade<VagaParaCandidato>;
 
 /**
- * Fila de vagas do candidato: todas as vagas, por afinidade, com sorteio no empate (RN-15). Nem o
- * card nem a mensagem de match têm a empresa.
  *
  * @author Guilherme Lima Conte
  */

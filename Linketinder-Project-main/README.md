@@ -603,3 +603,24 @@ npm run build               # checagem de tipos e build de produção
 ```
 
 Os testes cobrem a camada de API (endereço, método, corpo e mensagens de erro de cada chamada), as conversões que escondem os dados proibidos, a sessão, a proteção das rotas, o índice de afinidade, o gráfico e a validação dos formulários. As telas são conferidas à mão no navegador, com os microsserviços no ar.
+
+# Documentação das APIs com Swagger
+
+As APIs REST dos quatro microsserviços Micronaut estão documentadas em um só arquivo OpenAPI 3, `microsservicos/docs-api/openapi.yaml`, escrito à mão a partir dos controllers, sem dependência nova nos microsserviços. O MS E-mails fica de fora porque não tem rotas.
+
+- **Servidores:** o campo `servers` traz a base de cada microsserviço (`8081` a `8084`), e cada rota declara o servidor do microsserviço dela.
+- **Grupos (tags):** Login, Candidatos, Empresas e Recrutadores (MS Usuários), Competências, Vagas e Curtidas.
+- **Cada rota** tem o corpo esperado, com campos obrigatórios, tamanhos e formatos, a resposta de sucesso e as respostas de erro no formato `{"erro": "mensagem"}`.
+
+## Como visualizar
+
+A pasta tem um `index.html` que carrega o Swagger UI por CDN. Ele precisa ser servido por HTTP (aberto direto como arquivo, o navegador não deixa ler o YAML):
+
+```bash
+cd microsservicos/docs-api
+python3 -m http.server 8090
+```
+
+Abra `http://localhost:8090`. Outra opção é colar o conteúdo do `openapi.yaml` no [Swagger Editor](https://editor.swagger.io).
+
+**Try it out:** os microsserviços só aceitam chamadas do navegador vindas de uma origem, a do frontend (`http://localhost:5173`). Vinda do Swagger UI na porta 8090, a chamada recebe `403`. Para testar pelo Swagger UI, suba os microsserviços com `LINKETINDER_FRONTEND_ORIGEM=http://localhost:8090` (no ambiente do `iniciar.sh` ou no `microsservicos/.env` do Docker); enquanto isso, o site fica bloqueado. Pelo `curl`, sem cabeçalho `Origin`, não há essa restrição.

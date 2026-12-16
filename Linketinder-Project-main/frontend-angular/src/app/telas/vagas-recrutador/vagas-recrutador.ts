@@ -9,7 +9,6 @@ import { Vaga } from '../../modelos/vaga';
 import { SessaoService } from '../../sessao/sessao.service';
 
 /**
- * Vagas atribuídas ao recrutador logado, cada uma com o link para a fila de candidatos (RN-18).
  *
  * @author Guilherme Lima Conte
  */

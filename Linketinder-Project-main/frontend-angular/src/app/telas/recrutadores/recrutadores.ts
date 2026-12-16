@@ -33,10 +33,6 @@ interface RecrutadorComVagas {
 }
 
 /**
- * Recrutadores da empresa (RN-20): cadastro, contagem por área (com as áreas zeradas), vagas
- * atribuídas com Remover, atribuição de vaga e exclusão com confirmação. Depois de cada alteração,
- * a lista é recarregada e aparece a mensagem de sucesso. Os cartões não têm CPF, data de
- * nascimento nem senha.
  *
  * @author Guilherme Lima Conte
  */
@@ -78,11 +74,9 @@ export class Recrutadores implements OnInit {
     email: campoDeTexto(obrigatorioAparado, tamanhoMaximoAparado(200), formatoEmail),
     cpf: campoDeTexto(obrigatorioAparado, formatoCpf),
     dataNascimento: campoDeTexto(obrigatorioAparado, dataExistenteNaoFutura()),
-    // O ValidadorDeRecrutador recusa senha só com espaços; ela é enviada sem aparar.
     senha: campoDeTexto(obrigatorioAparado, tamanhoDaSenha),
   });
 
-  /** A vaga escolhida no `select` de cada recrutador, pelo id do recrutador. */
   protected readonly vagaEscolhida = new FormRecord<FormControl<number | null>>({});
 
   ngOnInit(): void {
@@ -182,7 +176,6 @@ export class Recrutadores implements OnInit {
     });
   }
 
-  /** Busca recrutadores e vagas da empresa e as vagas de cada recrutador. */
   private recarregar(): Observable<void> {
     const empresa = this.sessao.usuarioDoTipo('empresa');
     if (!empresa) {
