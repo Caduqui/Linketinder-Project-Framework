@@ -12,12 +12,15 @@ import {
   formatoCep,
   formatoCpf,
   formatoEmail,
+  formatoLugar,
+  formatoNomeDePessoa,
   obrigatorioAparado,
   tamanhoDaSenha,
   tamanhoMaximoAparado,
 } from '../../formularios/validadores';
 import { BuscaDeEnderecoPorCep } from '../../formularios/busca-de-endereco-por-cep';
 import { campoDeTexto } from '../../formularios/campos';
+import { grupoDeContato } from '../../formularios/contato';
 import { grupoDeEndereco } from '../../formularios/endereco';
 import { lerValoresAparados } from '../../formularios/valores-do-formulario';
 import { SessaoService } from '../../sessao/sessao.service';
@@ -43,12 +46,12 @@ export class CadastroCandidato {
   protected readonly enviando = signal(false);
 
   protected readonly form = new FormGroup({
-    nome: campoDeTexto(obrigatorioAparado, tamanhoMaximoAparado(50)),
-    sobrenome: campoDeTexto(obrigatorioAparado, tamanhoMaximoAparado(50)),
+    nome: campoDeTexto(obrigatorioAparado, tamanhoMaximoAparado(50), formatoNomeDePessoa),
+    sobrenome: campoDeTexto(obrigatorioAparado, tamanhoMaximoAparado(50), formatoNomeDePessoa),
     dataNascimento: campoDeTexto(obrigatorioAparado, dataExistenteNaoFutura()),
     email: campoDeTexto(obrigatorioAparado, tamanhoMaximoAparado(200), formatoEmail),
     cpf: campoDeTexto(obrigatorioAparado, formatoCpf),
-    pais: campoDeTexto(obrigatorioAparado, tamanhoMaximoAparado(100)),
+    pais: campoDeTexto(obrigatorioAparado, tamanhoMaximoAparado(100), formatoLugar),
     cep: campoDeTexto(obrigatorioAparado, formatoCep),
     descricao: campoDeTexto(obrigatorioAparado, tamanhoMaximoAparado(500)),
     formacao: campoDeTexto(obrigatorioAparado, tamanhoMaximoAparado(100)),
@@ -56,6 +59,7 @@ export class CadastroCandidato {
   });
 
   protected readonly endereco = grupoDeEndereco();
+  protected readonly contato = grupoDeContato();
 
   constructor() {
     this.buscaDeEndereco.ligar(this.form.controls.cep, this.form.controls.pais, this.endereco);
@@ -66,8 +70,9 @@ export class CadastroCandidato {
       return;
     }
 
-    if (this.form.invalid) {
+    if (this.form.invalid || this.contato.invalid) {
       this.form.markAllAsTouched();
+      this.contato.markAllAsTouched();
       return;
     }
 

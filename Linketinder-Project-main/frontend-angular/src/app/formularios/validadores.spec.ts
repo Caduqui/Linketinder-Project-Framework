@@ -1,13 +1,18 @@
 import { FormControl, ValidatorFn } from '@angular/forms';
 
 import {
-  competenciasAte50,
+  competenciasValidas,
   dataExistenteNaoFutura,
-  exatamenteDuasLetras,
   formatoCep,
   formatoCnpj,
   formatoCpf,
   formatoEmail,
+  formatoLinkedin,
+  formatoLugar,
+  formatoNomeDeEmpresa,
+  formatoNomeDePessoa,
+  formatoTelefone,
+  formatoUf,
   obrigatorioAparado,
   tamanhoDaSenha,
   tamanhoMaximoAparado,
@@ -64,8 +69,63 @@ describe('validadores', () => {
         'e-mail',
         formatoEmail,
         'email',
-        ['nome@example.com', 'a.b@sub.example.com'],
-        ['nome.example.com', 'nome@example', 'no me@example.com', 'a@b@c.com'],
+        ['nome@example.com', 'a.b@sub.example.com', 'ana.silva+vagas@example.com.br'],
+        [
+          'nome.example.com',
+          'nome@example',
+          'no me@example.com',
+          'a@b@c.com',
+          'a!#@x.com',
+          'ana@.com',
+          'a@b.c',
+        ],
+      ],
+      [
+        'nome de pessoa',
+        formatoNomeDePessoa,
+        'nomeDePessoa',
+        ['Ana', 'José Carlos', 'Ana-Clara', "D'Ávila", 'Conceição', '  Ícaro  '],
+        ['Ana2', 'Ana  Clara', '-Ana', 'Ana-', 'Ana_Clara', 'Ana!'],
+      ],
+      [
+        'nome de empresa',
+        formatoNomeDeEmpresa,
+        'nomeDeEmpresa',
+        ['NovaSolucoes', 'Silva & Filhos Ltda.', '3M', 'Ação, Comércio-Serviços'],
+        ['@Empresa', 'Empresa!', '-Empresa', 'Empresa_X'],
+      ],
+      [
+        'país ou cidade',
+        formatoLugar,
+        'lugar',
+        ['Brasil', 'Estados Unidos', "Santa Bárbara d'Oeste", 'Sta. Rita', 'Embu-Guaçu'],
+        ['Brasil1', 'São  Paulo', '.Rio', 'Rio!'],
+      ],
+      ['UF', formatoUf, 'uf', ['SP', 'sp', ' go ', 'DF', 'TO'], ['XX', 'S', 'SPA', 'S1', '12']],
+      [
+        'telefone',
+        formatoTelefone,
+        'telefone',
+        ['(11) 91234-5678', '11912345678', '(11) 3456-7890', '1134567890', '11 91234-5678'],
+        ['1234-5678', '+55 11 91234-5678', '(01) 91234-5678', '(11) 81234-5678', '(11) 9123-45678'],
+      ],
+      [
+        'LinkedIn',
+        formatoLinkedin,
+        'linkedin',
+        [
+          'linkedin.com/in/ana-silva',
+          'https://www.linkedin.com/in/ana-silva',
+          'https://www.linkedin.com/in/ana-silva/',
+          'http://linkedin.com/in/ana123',
+        ],
+        [
+          'linkedin.com/company/x',
+          'https://www.linkedin.com/in/ana?utm_source=x',
+          'https://exemplo.com/linkedin.com/in/ana',
+          'https://www.linkedin.com/in/ab',
+          'https://www.linkedin.com/in/ana_silva',
+        ],
       ],
     ];
 
@@ -128,36 +188,40 @@ describe('validadores', () => {
     });
   });
 
-  describe('exatamenteDuasLetras', () => {
-    it('aceita duas letras, em qualquer caixa', () => {
-      expect(validar(exatamenteDuasLetras, 'SP')).toBeNull();
-      expect(validar(exatamenteDuasLetras, ' go ')).toBeNull();
-    });
-
-    it('recusa outro tamanho ou número', () => {
-      ['S', 'SPA', 'S1', '12'].forEach((valor) =>
-        expect(validar(exatamenteDuasLetras, valor)).toEqual({ duasLetras: true }),
-      );
-    });
-  });
-
-  describe('competenciasAte50', () => {
+  describe('competenciasValidas', () => {
     it('aceita competências de até 50 caracteres', () => {
-      expect(validar(competenciasAte50, `Java, ${'a'.repeat(50)}`)).toBeNull();
+      expect(validar(competenciasValidas, `Java, ${'a'.repeat(50)}`)).toBeNull();
     });
 
     it('recusa competência com mais de 50', () => {
-      expect(validar(competenciasAte50, `Java, ${'a'.repeat(51)}`)).toEqual({
+      expect(validar(competenciasValidas, `Java, ${'a'.repeat(51)}`)).toEqual({
         competenciaLonga: { maximo: 50 },
       });
     });
 
     it('recusa texto só com vírgulas', () => {
-      expect(validar(competenciasAte50, ' , ,')).toEqual({ semCompetencia: true });
+      expect(validar(competenciasValidas, ' , ,')).toEqual({ semCompetencia: true });
     });
 
     it('deixa o vazio para o obrigatório', () => {
-      expect(validar(competenciasAte50, '')).toBeNull();
+      expect(validar(competenciasValidas, '')).toBeNull();
+    });
+
+    it('aceita as tags com letras, números, espaços e + # . / -', () => {
+      expect(
+        validar(competenciasValidas, 'Java, UI/UX, C++, C#, .NET, Node.js, Spring Framework'),
+      ).toBeNull();
+      expect(validar(competenciasValidas, 'Comunicação, Soft Skills, Java 21')).toBeNull();
+    });
+
+    it('descarta itens vazios entre as vírgulas', () => {
+      expect(validar(competenciasValidas, 'Java, , SQL')).toBeNull();
+    });
+
+    it('recusa item com caractere fora da lista ou sem letra nem número', () => {
+      ['Java, <script>', '***', 'Java, ...', 'Java; SQL', 'C_sharp'].forEach((valor) =>
+        expect(validar(competenciasValidas, valor)).toEqual({ competenciaInvalida: true }),
+      );
     });
   });
 });

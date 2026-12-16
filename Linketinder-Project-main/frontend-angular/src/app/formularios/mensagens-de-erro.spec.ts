@@ -45,7 +45,22 @@ describe('mensagemDeErro', () => {
         { tamanhoDaSenha: { minimo: 6, maximo: 50 } },
         'O campo Senha deve ter de 6 a 50 caracteres.',
       ],
-      ['Estado', { duasLetras: true }, 'O campo Estado deve ter exatamente 2 letras, como SP.'],
+      ['Estado', { uf: true }, 'O campo Estado deve ser a sigla de um estado brasileiro, como SP.'],
+      [
+        'Nome',
+        { nomeDePessoa: true },
+        'O campo Nome deve ter só letras, separadas por um espaço, hífen ou apóstrofo.',
+      ],
+      [
+        'Nome',
+        { nomeDeEmpresa: true },
+        'O campo Nome deve começar com letra ou número e ter só letras, números, espaços e os sinais & . , -',
+      ],
+      [
+        'Cidade',
+        { lugar: true },
+        "O campo Cidade deve ter só letras, separadas por um espaço, hífen ou apóstrofo, como Santa Bárbara d'Oeste.",
+      ],
       [
         'Competências',
         { competenciaLonga: { maximo: 50 } },
@@ -53,8 +68,23 @@ describe('mensagemDeErro', () => {
       ],
       [
         'Competências',
+        { competenciaInvalida: true },
+        'Cada item do campo Competências deve ter só letras, números, espaços e os sinais + # . / -, como C++ ou UI/UX.',
+      ],
+      [
+        'Competências',
         { semCompetencia: true },
         'Informe ao menos uma competência no campo Competências.',
+      ],
+      [
+        'Telefone',
+        { telefone: true },
+        'O campo Telefone deve ter DDD e número, como (11) 91234-5678 ou (11) 3456-7890.',
+      ],
+      [
+        'LinkedIn',
+        { linkedin: true },
+        'O campo LinkedIn deve ser o endereço de um perfil, como https://www.linkedin.com/in/seu-perfil.',
       ],
       ['Área', { desconhecido: true }, 'O campo Área é inválido.'],
     ];

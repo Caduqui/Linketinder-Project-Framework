@@ -8,8 +8,9 @@ import { ErroDeCampo } from '../../compartilhado/erro-de-campo/erro-de-campo';
 import { MensagemService } from '../../compartilhado/mensagem/mensagem.service';
 import { campoDeTexto } from '../../formularios/campos';
 import {
-  competenciasAte50,
-  exatamenteDuasLetras,
+  competenciasValidas,
+  formatoLugar,
+  formatoUf,
   obrigatorioAparado,
   tamanhoMaximoAparado,
 } from '../../formularios/validadores';
@@ -39,9 +40,9 @@ export class CadastroVaga {
   protected readonly form = new FormGroup({
     nome: campoDeTexto(obrigatorioAparado, tamanhoMaximoAparado(100)),
     descricao: campoDeTexto(obrigatorioAparado, tamanhoMaximoAparado(500)),
-    estado: campoDeTexto(obrigatorioAparado, exatamenteDuasLetras),
-    cidade: campoDeTexto(obrigatorioAparado, tamanhoMaximoAparado(100)),
-    competencias: campoDeTexto(obrigatorioAparado, competenciasAte50),
+    estado: campoDeTexto(obrigatorioAparado, formatoUf),
+    cidade: campoDeTexto(obrigatorioAparado, tamanhoMaximoAparado(100), formatoLugar),
+    competencias: campoDeTexto(obrigatorioAparado, competenciasValidas),
   });
 
   protected cadastrar(): void {

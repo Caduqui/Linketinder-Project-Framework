@@ -52,6 +52,35 @@
         id="erro-candidato-email"
       />
 
+      <label for="candidato-telefone">Telefone (opcional)</label>
+      <input
+        type="tel"
+        id="candidato-telefone"
+        [formControl]="contato.controls.telefone"
+        aria-describedby="erro-candidato-telefone"
+        autocomplete="tel-national"
+        placeholder="(11) 91234-5678"
+      />
+      <app-erro-de-campo
+        [controle]="contato.controls.telefone"
+        campo="Telefone"
+        id="erro-candidato-telefone"
+      />
+
+      <label for="candidato-linkedin">LinkedIn (opcional)</label>
+      <input
+        type="url"
+        id="candidato-linkedin"
+        [formControl]="contato.controls.linkedin"
+        aria-describedby="erro-candidato-linkedin"
+        placeholder="https://www.linkedin.com/in/seu-perfil"
+      />
+      <app-erro-de-campo
+        [controle]="contato.controls.linkedin"
+        campo="LinkedIn"
+        id="erro-candidato-linkedin"
+      />
+
       <label for="candidato-cpf">CPF</label>
       <input
         type="text"

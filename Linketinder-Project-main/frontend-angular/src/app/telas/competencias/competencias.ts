@@ -4,8 +4,10 @@ import { FormControl, FormGroup, FormRecord, ReactiveFormsModule } from '@angula
 import { Router } from '@angular/router';
 
 import { CompetenciasApi } from '../../api/competencias-api';
+import { ErroDeCampo } from '../../compartilhado/erro-de-campo/erro-de-campo';
 import { MensagemService } from '../../compartilhado/mensagem/mensagem.service';
 import { campoDeTexto } from '../../formularios/campos';
+import { competenciasValidas } from '../../formularios/validadores';
 import { Competencia } from '../../modelos/competencia';
 import { juntarCompetenciasEscolhidas } from '../../regras/competencias-escolhidas';
 import { SessaoService } from '../../sessao/sessao.service';
@@ -16,7 +18,7 @@ import { SessaoService } from '../../sessao/sessao.service';
  */
 @Component({
   selector: 'app-competencias',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, ErroDeCampo],
   templateUrl: './competencias.html',
   styleUrl: './competencias.css',
 })
@@ -34,7 +36,7 @@ export class Competencias implements OnInit {
 
   protected readonly form = new FormGroup({
     marcadas: new FormRecord<FormControl<boolean>>({}),
-    digitadas: campoDeTexto(),
+    digitadas: campoDeTexto(competenciasValidas),
   });
 
   ngOnInit(): void {
@@ -60,6 +62,11 @@ export class Competencias implements OnInit {
   protected salvar(): void {
     const candidato = this.sessao.usuarioDoTipo('candidato');
     if (!candidato) {
+      return;
+    }
+
+    if (this.form.controls.digitadas.invalid) {
+      this.form.controls.digitadas.markAsTouched();
       return;
     }
 

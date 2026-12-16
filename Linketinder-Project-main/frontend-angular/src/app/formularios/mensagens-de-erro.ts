@@ -10,7 +10,8 @@ type GeradorDeMensagem = (campo: string, detalhe: unknown) => string;
 const MENSAGENS: readonly [string, GeradorDeMensagem][] = [
   ['obrigatorio', (campo) => `O campo ${campo} é obrigatório.`],
   ['required', (campo) => `O campo ${campo} é obrigatório.`],
-  ['tamanhoMaximo',
+  [
+    'tamanhoMaximo',
     (campo, detalhe) => `O campo ${campo} deve ter no máximo ${maximoDe(detalhe)} caracteres.`,
   ],
   ['email', (campo) => `O campo ${campo} deve ser um e-mail válido, como nome@example.com.`],
@@ -24,10 +25,38 @@ const MENSAGENS: readonly [string, GeradorDeMensagem][] = [
       `O campo ${campo} deve ter 14 dígitos, só os dígitos ou no formato 00.000.000/0000-00.`,
   ],
   ['cep', (campo) => `O campo ${campo} deve ter 8 dígitos, só os dígitos ou no formato 00000-000.`],
+  [
+    'telefone',
+    (campo) => `O campo ${campo} deve ter DDD e número, como (11) 91234-5678 ou (11) 3456-7890.`,
+  ],
+  [
+    'linkedin',
+    (campo) =>
+      `O campo ${campo} deve ser o endereço de um perfil, como https://www.linkedin.com/in/seu-perfil.`,
+  ],
   ['dataInexistente', (campo) => `O campo ${campo} deve ser uma data existente.`],
   ['dataFutura', (campo) => `O campo ${campo} não pode ser uma data futura.`],
   ['tamanhoDaSenha', (campo) => `O campo ${campo} deve ter de 6 a 50 caracteres.`],
-  ['duasLetras', (campo) => `O campo ${campo} deve ter exatamente 2 letras, como SP.`],
+  ['uf', (campo) => `O campo ${campo} deve ser a sigla de um estado brasileiro, como SP.`],
+  [
+    'nomeDePessoa',
+    (campo) => `O campo ${campo} deve ter só letras, separadas por um espaço, hífen ou apóstrofo.`,
+  ],
+  [
+    'nomeDeEmpresa',
+    (campo) =>
+      `O campo ${campo} deve começar com letra ou número e ter só letras, números, espaços e os sinais & . , -`,
+  ],
+  [
+    'lugar',
+    (campo) =>
+      `O campo ${campo} deve ter só letras, separadas por um espaço, hífen ou apóstrofo, como Santa Bárbara d'Oeste.`,
+  ],
+  [
+    'competenciaInvalida',
+    (campo) =>
+      `Cada item do campo ${campo} deve ter só letras, números, espaços e os sinais + # . / -, como C++ ou UI/UX.`,
+  ],
   ['semCompetencia', (campo) => `Informe ao menos uma competência no campo ${campo}.`],
   [
     'competenciaLonga',

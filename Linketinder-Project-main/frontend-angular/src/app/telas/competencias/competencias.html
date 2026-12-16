@@ -33,7 +33,13 @@
         id="competencias-digitadas"
         type="text"
         formControlName="digitadas"
+        aria-describedby="erro-competencias-digitadas"
         placeholder="Ex.: Groovy, Docker"
+      />
+      <app-erro-de-campo
+        [controle]="form.controls.digitadas"
+        campo="Competências"
+        id="erro-competencias-digitadas"
       />
 
       <button type="submit" [disabled]="enviando()">Salvar e ver vagas</button>

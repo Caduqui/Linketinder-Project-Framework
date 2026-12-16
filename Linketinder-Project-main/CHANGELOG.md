@@ -7,6 +7,17 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 ## [Não lançado]
 
 ### Documentado
+- Desafio Regex no `AGENTS.md` e no `README.md`: os formatos validados em cada
+  formulário do Angular, telefone e LinkedIn só na tela, as competências como tags e a
+  regra derivada 10 do Princípio do Anonimato para os dois campos (spec
+  `validacao-com-regex`, tarefa 6).
+- `AGENTS.md` e `README.md` deixam de descrever o `frontend/` em TypeScript + Vite,
+  removido depois do desafio CEP: como executar, testar, Docker, convenções e
+  restrições passam a citar só o `frontend-angular/`, e as seções antigas ficam como
+  histórico. As referências à spec do CEP, que nunca foi commitada, passam a apontar
+  para o `AGENTS.md` e o `CHANGELOG.md`, e a divergência da skill `feature-com-spec`
+  (que ainda cita `npx tsc --noEmit` em `frontend/`) fica registrada no `AGENTS.md`
+  (spec `validacao-com-regex`, tarefa 1).
 - Desafio Swagger: contrato OpenAPI 3 das APIs dos MS Usuários, Competências, Vagas e
   Curtidas em `microsservicos/docs-api/openapi.yaml`, com a base de cada MS em `servers`,
   os corpos, as validações e as respostas de erro de cada rota, e um `index.html` com o
@@ -27,6 +38,14 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 - Sincronização da documentação do microsserviço com o estado atual do código e do repositório, incluindo `AGENTS.md`, `docs/specs/microservico/spec.md` e `docs/specs/microservico/plano.md` (revisão de 2026-10-13).
 
 ### Adicionado
+- Telefone e LinkedIn opcionais no cadastro do candidato do Angular, validados por regex
+  (`formatoTelefone`, `formatoLinkedin`) num grupo separado do formulário enviado
+  (`formularios/contato.ts`): bloqueiam o envio quando inválidos e não vão ao MS
+  Usuários nem ao `sessionStorage` (spec `validacao-com-regex`, tarefa 4).
+- Validadores por regex de nome de pessoa, nome de empresa, país e cidade e UF (uma das
+  27 siglas) no Angular, com as mensagens de erro, e e-mail mais rígido em todos os
+  formulários que o usam (cadastros, recrutadores e login). A UF da vaga já usa o
+  validador novo (spec `validacao-com-regex`, tarefa 2).
 - Campos de endereço preenchidos pelo CEP no cadastro de empresa do Angular, com o mesmo
   componente e a mesma busca do candidato (spec `endereco-por-cep`, tarefa 4).
 - Campos de endereço (endereço, número, bairro, cidade e estado) preenchidos pelo CEP no
@@ -236,6 +255,15 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
   com o frontend (spec `microservico`, tarefa 7).
 
 ### Modificado
+- Competências digitadas na tela de competências e no cadastro de vaga do Angular
+  validadas por regex, item a item (`competenciasValidas`, no lugar do
+  `competenciasAte50`): só letras, números, espaços e `+ # . / -`, com a mensagem abaixo
+  do campo; a tela de competências passou a mostrar o erro do campo (spec
+  `validacao-com-regex`, tarefa 5).
+- Cadastros de candidato, empresa, recrutador e vaga do Angular validam por regex o nome
+  e o sobrenome do candidato, o nome da empresa e do recrutador, o país do candidato e
+  da empresa e a cidade da vaga, com a mensagem abaixo do campo; os corpos enviados aos
+  MS não mudam (spec `validacao-com-regex`, tarefa 3).
 - Documentação da busca de endereço por CEP no `AGENTS.md` (status, estrutura, regras,
   anonimato, execução, testes e convenção do `getExterno`) e no `README.md`, com a seção
   "Endereço pelo CEP com o ViaCEP" (spec `endereco-por-cep`, tarefa 5).
