@@ -27,6 +27,9 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 - Sincronização da documentação do microsserviço com o estado atual do código e do repositório, incluindo `AGENTS.md`, `docs/specs/microservico/spec.md` e `docs/specs/microservico/plano.md` (revisão de 2026-10-13).
 
 ### Adicionado
+- Consulta ao ViaCEP no Angular (`CepApi`), que classifica o CEP em encontrado, não
+  encontrado ou serviço indisponível, com tempo limite de 5 segundos; o `ClienteApi`
+  ganhou o `getExterno` e o ambiente, o `urlViaCep` (spec `endereco-por-cep`, tarefa 1).
 - Tela de recrutadores da empresa no Angular, com cadastro, contagem por área, atribuição
   e remoção de vagas e exclusão (spec `frontend-angular`, tarefa 15).
 - Vagas do recrutador e fila de candidatos da vaga no Angular, com curtida pela empresa

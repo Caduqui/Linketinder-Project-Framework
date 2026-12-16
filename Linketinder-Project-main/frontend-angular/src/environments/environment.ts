@@ -13,4 +13,5 @@ export const environment: ConfiguracaoDeAmbiente = {
     vagas: 'serviço de vagas',
     curtidas: 'serviço de curtidas',
   },
+  urlViaCep: 'https://viacep.com.br/ws',
 };

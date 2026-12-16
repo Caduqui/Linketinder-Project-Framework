@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
+import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Observable } from 'rxjs';
 
@@ -93,5 +93,30 @@ describe('ClienteApi', () => {
 
     expect(semCorpo()?.message).toBe('Erro inesperado do servidor (HTTP 500)');
     expect(corpoDiferente()?.message).toBe('Erro inesperado do servidor (HTTP 502)');
+  });
+
+  it('faz GET em uma URL externa exata', () => {
+    let resposta: unknown;
+    cliente
+      .getExterno<unknown>('https://viacep.com.br/ws/75390596/json/')
+      .subscribe((dados) => (resposta = dados));
+
+    const requisicao = http.expectOne('https://viacep.com.br/ws/75390596/json/');
+    expect(requisicao.request.method).toBe('GET');
+    requisicao.flush({ uf: 'GO' });
+
+    expect(resposta).toEqual({ uf: 'GO' });
+  });
+
+  it('repassa o erro da URL externa sem traduzir', () => {
+    let erroRecebido: unknown;
+    cliente
+      .getExterno('https://viacep.com.br/ws/75390596/json/')
+      .subscribe({ error: (erro: unknown) => (erroRecebido = erro) });
+
+    http.expectOne('https://viacep.com.br/ws/75390596/json/').error(new ProgressEvent('error'));
+
+    expect(erroRecebido).not.toBeInstanceOf(ErroApi);
+    expect(erroRecebido).toBeInstanceOf(HttpErrorResponse);
   });
 });

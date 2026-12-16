@@ -1,4 +1,5 @@
 import { Candidato } from '../app/modelos/candidato';
+import { RespostaViaCep } from '../app/modelos/endereco';
 import { Vaga } from '../app/modelos/vaga';
 
 export function candidatoFicticio(id = 7): Candidato {
@@ -26,5 +27,16 @@ export function vagaFicticia(id = 3): Vaga {
     cidade: 'São Paulo',
     empresa: { id: 1, nome: 'Empresa Fictícia' },
     competencias: ['Angular'],
+  };
+}
+
+export function respostaViaCepFicticia(): RespostaViaCep {
+  return {
+    cep: '75390-596',
+    logradouro: 'Rua 1 A',
+    complemento: '',
+    bairro: 'Conjunto Sol Dourado',
+    localidade: 'Trindade',
+    uf: 'GO',
   };
 }

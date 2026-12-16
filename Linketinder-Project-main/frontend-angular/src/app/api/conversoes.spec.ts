@@ -1,5 +1,9 @@
-import { paraCandidatoAnonimo, paraVagaParaCandidato } from './conversoes';
-import { candidatoFicticio, vagaFicticia } from '../../testes/dados-ficticios';
+import { paraCandidatoAnonimo, paraResultadoDeCep, paraVagaParaCandidato } from './conversoes';
+import {
+  candidatoFicticio,
+  respostaViaCepFicticia,
+  vagaFicticia,
+} from '../../testes/dados-ficticios';
 
 describe('conversões anônimas', () => {
   it('reduz o candidato a id, formação, descrição e competências', () => {
@@ -32,5 +36,30 @@ describe('conversões anônimas', () => {
       cidade: 'São Paulo',
       competencias: ['Angular'],
     });
+  });
+});
+
+describe('conversão da resposta do ViaCEP', () => {
+  it('converte o CEP encontrado em endereço, bairro, cidade e estado', () => {
+    expect(paraResultadoDeCep(respostaViaCepFicticia())).toEqual({
+      situacao: 'encontrado',
+      endereco: {
+        logradouro: 'Rua 1 A',
+        bairro: 'Conjunto Sol Dourado',
+        cidade: 'Trindade',
+        estado: 'GO',
+      },
+    });
+  });
+
+  it('usa texto vazio no campo que o ViaCEP não devolve', () => {
+    expect(paraResultadoDeCep({ localidade: 'Trindade', uf: 'GO' })).toEqual({
+      situacao: 'encontrado',
+      endereco: { logradouro: '', bairro: '', cidade: 'Trindade', estado: 'GO' },
+    });
+  });
+
+  it.each([true, 'true'])('trata erro = %j como CEP não encontrado', (erro) => {
+    expect(paraResultadoDeCep({ erro })).toEqual({ situacao: 'naoEncontrado' });
   });
 });
